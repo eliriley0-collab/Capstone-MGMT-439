@@ -1,0 +1,50 @@
+{
+  "capture": {
+    "origin": "live",
+    "model": "gpt-oss:120b",
+    "run_date": "2026-11-26",
+    "cutoff": "2026-09-24",
+    "prompt": "Interpret material Apple operating risks for an educational investment committee. Select and prioritize the evidence you consider material. Explain in conditional language how each risk may affect its driver and what remains uncertain. Use only supplied evidence. Return only a JSON object conforming to the schema. Keep each exact evidence quote paired with its source and use at most one row per risk. Do not supply financial values, forecasts, targets, or trading actions. Component pressure maps to the existing downside. AI spending may require the existing higher_ai_cost case: it stresses R&D and capex together, but the evidence here only supports an R&D linkage. Treat any capex shock as a modeled proxy, not a disclosed outcome. Base and downside are mandatory regardless of your output.\nDisclosure cutoff: 2026-09-24\nEvidence: {\"Q3_AI_RD\": {\"context\": \"Apple attributes higher research expense in part to infrastructure spending including AI investment, alongside headcount costs. The discussion does not isolate future AI capex.\", \"drivers\": [\"rd_pct_revenue\"], \"filed\": \"2026-07-31\", \"quote\": \"including investments in artificial intelligence\", \"risk\": \"ai_spending\", \"scenario\": \"higher_ai_cost\", \"section\": \"MD&A, Research and Development\", \"url\": \"https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm\"}, \"Q3_COMPONENTS\": {\"context\": \"Apple reports supply constraints and increasing component costs, including memory. Raising prices may fail to offset the costs and may weaken demand.\", \"drivers\": [\"products_gross_margin\", \"products_growth\"], \"filed\": \"2026-07-31\", \"quote\": \"supply constraints and increasing costs for components\", \"risk\": \"component_pressure\", \"scenario\": \"downside\", \"section\": \"MD&A, Macroeconomic Conditions\", \"url\": \"https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm\"}}\nOutput schema: {\"additionalProperties\": false, \"properties\": {\"risks\": {\"items\": {\"additionalProperties\": false, \"properties\": {\"affected_drivers\": {\"items\": {\"enum\": [\"products_gross_margin\", \"products_growth\", \"rd_pct_revenue\"], \"type\": \"string\"}, \"maxItems\": 2, \"minItems\": 1, \"type\": \"array\", \"uniqueItems\": true}, \"evidence_quote\": {\"enum\": [\"including investments in artificial intelligence\", \"supply constraints and increasing costs for components\"], \"type\": \"string\"}, \"mechanism\": {\"maxLength\": 500, \"minLength\": 12, \"type\": \"string\"}, \"risk_id\": {\"enum\": [\"ai_spending\", \"component_pressure\"], \"type\": \"string\"}, \"scenario_id\": {\"enum\": [\"downside\", \"higher_ai_cost\"], \"type\": \"string\"}, \"source_id\": {\"enum\": [\"Q3_COMPONENTS\", \"Q3_AI_RD\"], \"type\": \"string\"}, \"uncertainty\": {\"maxLength\": 500, \"minLength\": 12, \"type\": \"string\"}}, \"required\": [\"source_id\", \"evidence_quote\", \"risk_id\", \"affected_drivers\", \"scenario_id\", \"mechanism\", \"uncertainty\"], \"type\": \"object\"}, \"maxItems\": 2, \"minItems\": 1, \"type\": \"array\"}}, \"required\": [\"risks\"], \"type\": \"object\"}",
+    "raw": "{\n  \"risks\": [\n    {\n      \"affected_drivers\": [\"rd_pct_revenue\"],\n      \"scenario_id\": \"higher_ai_cost\",\n      \"mechanism\": \"If Apple sustains or expands artificial\u2011intelligence infrastructure spending, research expense as a percent of revenue may rise, potentially compressing overall profitability or limiting funds for other initiatives.\",\n      \"uncertainty\": \"The magnitude of future AI\u2011related infrastructure outlays and their translation into R&D spend is not disclosed, leaving the impact on the metric uncertain.\",\n      \"source_id\": \"Q3_AI_RD\",\n      \"evidence_quote\": \"including investments in artificial intelligence\",\n      \"risk_id\": \"ai_spending\"\n    },\n    {\n      \"affected_drivers\": [\"products_gross_margin\", \"products_growth\"],\n      \"scenario_id\": \"downside\",\n      \"mechanism\": \"If supply constraints and rising component costs continue, product gross margins could be pressured and sales growth may weaken, especially if price adjustments cannot fully offset the higher input costs.\",\n      \"uncertainty\": \"It is unclear how effectively Apple can pass through cost increases to customers or secure alternative component supplies, so the extent of margin and growth erosion remains ambiguous.\",\n      \"source_id\": \"Q3_COMPONENTS\",\n      \"evidence_quote\": \"supply constraints and increasing costs for components\",\n      \"risk_id\": \"component_pressure\"\n    }\n  ]\n}"
+  },
+  "request_started_at_utc": "2026-11-26T18:34:48.432478+00:00",
+  "response_received_at_utc": "2026-11-26T18:34:54.239670+00:00",
+  "endpoint": "https://genai.rcac.purdue.edu/api/chat/completions",
+  "request_settings": {
+    "model": "gpt-oss:120b",
+    "backend": "vllm",
+    "stream": false,
+    "max_tokens": 2500
+  },
+  "automated_validation": {
+    "passed": true,
+    "validated_structure": {
+      "risks": [
+        {
+          "affected_drivers": [
+            "rd_pct_revenue"
+          ],
+          "scenario_id": "higher_ai_cost",
+          "mechanism": "If Apple sustains or expands artificial\u2011intelligence infrastructure spending, research expense as a percent of revenue may rise, potentially compressing overall profitability or limiting funds for other initiatives.",
+          "uncertainty": "The magnitude of future AI\u2011related infrastructure outlays and their translation into R&D spend is not disclosed, leaving the impact on the metric uncertain.",
+          "source_id": "Q3_AI_RD",
+          "evidence_quote": "including investments in artificial intelligence",
+          "risk_id": "ai_spending"
+        },
+        {
+          "affected_drivers": [
+            "products_gross_margin",
+            "products_growth"
+          ],
+          "scenario_id": "downside",
+          "mechanism": "If supply constraints and rising component costs continue, product gross margins could be pressured and sales growth may weaken, especially if price adjustments cannot fully offset the higher input costs.",
+          "uncertainty": "It is unclear how effectively Apple can pass through cost increases to customers or secure alternative component supplies, so the extent of margin and growth erosion remains ambiguous.",
+          "source_id": "Q3_COMPONENTS",
+          "evidence_quote": "supply constraints and increasing costs for components",
+          "risk_id": "component_pressure"
+        }
+      ]
+    }
+  },
+  "human_review": "pending"
+}

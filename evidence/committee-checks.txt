@@ -1,0 +1,11 @@
+test_all_sections_and_synthetic_mode (__main__.CommitteeChecks) ... 2026-11-26 12:45:05.367 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_missing_and_altered_snapshot (__main__.CommitteeChecks) ... ok
+test_rejects_wrong_reference_price_and_stale_holdings (__main__.CommitteeChecks) ... ok
+test_relative_policy_and_inclusive_limits (__main__.CommitteeChecks) ... ok
+test_stress_uses_computed_values (__main__.CommitteeChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.575s
+
+OK

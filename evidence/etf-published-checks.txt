@@ -1,0 +1,4 @@
+Published calculation check (saved estimates and portfolio values; no market-data replay)
+PASS | Historical allocations | 2024-10-31 20% VOO / 80% BIL; 2025-10-31 5% VOO / 95% BIL; both baselines and benchmark weights matched
+PASS | Annualized return and realized volatility | Equal weight: 10.70% net, 8.33% volatility; Inverse volatility: 4.75% net, 1.05% volatility; Minimum volatility: 5.98% net, 1.91% volatility; 60/40 benchmark: 11.42% net, 8.24% volatility
+PASS | Locked 90% BIL scenario | 2024-10-31 infeasible; maximum eligible net return 4.300701%; next rebalance stopped

@@ -1,0 +1,15 @@
+test_correction_changes_required_scenario_and_escalation (__main__.AIReviewChecks) ... ok
+test_invalid_scenario (__main__.AIReviewChecks) ... ok
+test_malformed_and_unexpected_fields (__main__.AIReviewChecks) ... ok
+test_manual_human_correction_in_app (__main__.AIReviewChecks) ... 2026-11-26 12:45:06.551 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_missing_credentials (__main__.AIReviewChecks) ... ok
+test_mocked_api_failure (__main__.AIReviewChecks) ... ok
+test_mocked_structured_transport (__main__.AIReviewChecks) ... ok
+test_saved_capture_checks_prompt_and_requires_review (__main__.AIReviewChecks) ... ok
+test_unsupported_citations_and_drivers (__main__.AIReviewChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.212s
+
+OK

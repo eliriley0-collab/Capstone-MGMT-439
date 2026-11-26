@@ -1,0 +1,10 @@
+test_known_answer (__main__.StressChecks) ... ok
+test_refuses_holdings_before_source_observation (__main__.StressChecks) ... ok
+test_refuses_missing_constituent_weight (__main__.StressChecks) ... ok
+test_refuses_stale_holdings (__main__.StressChecks) ... ok
+test_refuses_use_at_historical_rebalance (__main__.StressChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

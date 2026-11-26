@@ -1,0 +1,61 @@
+PASS | 2027 Revenue Reconciliation
+PASS | 2027 Gross Profit Reconciliation
+PASS | 2027 EBIT Reconciliation
+PASS | 2027 FCFF Reconciliation
+PASS | 2027 Balance Sheet Reconciles
+PASS | 2028 Revenue Reconciliation
+PASS | 2028 Gross Profit Reconciliation
+PASS | 2028 EBIT Reconciliation
+PASS | 2028 FCFF Reconciliation
+PASS | 2028 Balance Sheet Reconciles
+PASS | 2029 Revenue Reconciliation
+PASS | 2029 Gross Profit Reconciliation
+PASS | 2029 EBIT Reconciliation
+PASS | 2029 FCFF Reconciliation
+PASS | 2029 Balance Sheet Reconciles
+PASS | 2030 Revenue Reconciliation
+PASS | 2030 Gross Profit Reconciliation
+PASS | 2030 EBIT Reconciliation
+PASS | 2030 FCFF Reconciliation
+PASS | 2030 Balance Sheet Reconciles
+PASS | 2031 Revenue Reconciliation
+PASS | 2031 Gross Profit Reconciliation
+PASS | 2031 EBIT Reconciliation
+PASS | 2031 FCFF Reconciliation
+PASS | 2031 Balance Sheet Reconciles
+PASS | WACC Exceeds Terminal Growth
+PASS | Downside Below Base
+PASS | Upside Above Base
+PASS | Base Below Market
+PASS | Positive Shares Outstanding
+PASS | Positive Terminal FCFF
+PASS | Enterprise-to-Equity Bridge
+PASS | FY2025 Products + Services = reported revenue ($416,161M)
+PASS | Q3 FY2026 opening total assets = reported $383,266M
+PASS | Q3 FY2026 opening total liabilities + equity = reported $383,266M
+PASS | Q3 FY2026 reported equity $107,520M
+PASS | FY2025 annual revenue agrees with SEC 10-K
+PASS | 2027 cash-flow change ties to cash balance
+PASS | 2027 assets equal liabilities plus equity
+PASS | 2028 cash-flow change ties to cash balance
+PASS | 2028 assets equal liabilities plus equity
+PASS | 2029 cash-flow change ties to cash balance
+PASS | 2029 assets equal liabilities plus equity
+PASS | 2030 cash-flow change ties to cash balance
+PASS | 2030 assets equal liabilities plus equity
+PASS | 2031 cash-flow change ties to cash balance
+PASS | 2031 assets equal liabilities plus equity
+PASS | Higher WACC lowers value
+PASS | Lower WACC raises value
+PASS | Higher terminal growth raises value
+PASS | Lower terminal growth lowers value
+PASS | Enterprise-to-equity-per-share bridge
+PASS | Reject terminal growth >= WACC
+PASS | Reject terminal growth >= terminal ROIC
+downside: reproduced 90.08, saved 90.08
+base: reproduced 128.41, saved 128.41
+upside: reproduced 151.04, saved 151.04
+higher_ai_cost: reproduced 119.35, saved 119.35
+wacc: reproduced 10.16%, saved 10.16%
+terminal_growth: reproduced 3.00%, saved 3.00%
+54/54 checks passed and all six saved results match.

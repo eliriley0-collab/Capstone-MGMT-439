@@ -1,0 +1,14 @@
+test_demo_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-11-26 12:22:07.307 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_saved_dashboard_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-11-26 12:22:07.671 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_baseline_checks_and_nav (__main__.Verification) ... ok
+test_failure_and_stress_controls (__main__.Verification) ... 2026-11-26 12:22:07.791 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_known_answers (__main__.Verification) ... ok
+test_point_in_time (__main__.Verification) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.773s
+
+OK

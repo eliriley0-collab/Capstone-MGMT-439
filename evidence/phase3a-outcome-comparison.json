@@ -1,0 +1,124 @@
+{
+  "workflow": "Streamlit AppTest; genuine saved-response import and review form",
+  "before": {
+    "required_scenarios": [
+      "Downside",
+      "Base"
+    ],
+    "committee_outcome": "Draft outcome: escalate to committee review",
+    "trigger_reasons": [
+      "Downside: portfolio loss meets or exceeds the absolute limit."
+    ],
+    "scenario_table": [
+      {
+        "Scenario": "Downside",
+        "Decision use": "Required",
+        "DCF / share": "$90.08",
+        "Apple shock": "-73.18%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.27%",
+        "Pilot USD": "-270.78",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-3.24%",
+        "Benchmark USD": "-3,236.20"
+      },
+      {
+        "Scenario": "Base",
+        "Decision use": "Required",
+        "DCF / share": "$128.41",
+        "Apple shock": "-61.77%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.23%",
+        "Pilot USD": "-228.56",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.73%",
+        "Benchmark USD": "-2,731.65"
+      },
+      {
+        "Scenario": "Upside",
+        "Decision use": "Exploratory",
+        "DCF / share": "$151.04",
+        "Apple shock": "-55.04%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.20%",
+        "Pilot USD": "-203.64",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.43%",
+        "Benchmark USD": "-2,433.78"
+      },
+      {
+        "Scenario": "Higher AI cost",
+        "Decision use": "Exploratory",
+        "DCF / share": "$119.35",
+        "Apple shock": "-64.47%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.24%",
+        "Pilot USD": "-238.54",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.85%",
+        "Benchmark USD": "-2,850.86"
+      }
+    ]
+  },
+  "after": {
+    "required_scenarios": [
+      "Downside",
+      "Base",
+      "Higher AI cost"
+    ],
+    "committee_outcome": "Draft outcome: escalate to committee review",
+    "trigger_reasons": [
+      "Downside: portfolio loss meets or exceeds the absolute limit."
+    ],
+    "scenario_table": [
+      {
+        "Scenario": "Downside",
+        "Decision use": "Required",
+        "DCF / share": "$90.08",
+        "Apple shock": "-73.18%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.27%",
+        "Pilot USD": "-270.78",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-3.24%",
+        "Benchmark USD": "-3,236.20"
+      },
+      {
+        "Scenario": "Base",
+        "Decision use": "Required",
+        "DCF / share": "$128.41",
+        "Apple shock": "-61.77%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.23%",
+        "Pilot USD": "-228.56",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.73%",
+        "Benchmark USD": "-2,731.65"
+      },
+      {
+        "Scenario": "Upside",
+        "Decision use": "Exploratory",
+        "DCF / share": "$151.04",
+        "Apple shock": "-55.04%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.20%",
+        "Pilot USD": "-203.64",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.43%",
+        "Benchmark USD": "-2,433.78"
+      },
+      {
+        "Scenario": "Higher AI cost",
+        "Decision use": "Required",
+        "DCF / share": "$119.35",
+        "Apple shock": "-64.47%",
+        "Pilot Apple weight": "0.37%",
+        "Pilot effect": "-0.24%",
+        "Pilot USD": "-238.54",
+        "Benchmark Apple weight": "4.42%",
+        "Benchmark effect": "-2.85%",
+        "Benchmark USD": "-2,850.86"
+      }
+    ]
+  }
+}
