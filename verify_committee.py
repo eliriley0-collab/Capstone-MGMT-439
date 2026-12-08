@@ -8,6 +8,7 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
 import committee
+from aegis_risk import reverse_stress, scenario_reports
 from apple import valuation_cases
 from apple_inputs import notebook_inputs
 
@@ -15,27 +16,61 @@ from apple_inputs import notebook_inputs
 class CommitteeChecks(TestCase):
     def test_all_sections_and_synthetic_mode(self):
         app = AppTest.from_file(str(committee.ROOT / "capstone_app.py")).run()
-        for section in app.sidebar.radio[0].options:
+        app.sidebar.radio[1].set_value("Frozen research").run()
+        sections = dict(zip(app.sidebar.radio[0].options, (
+            "Executive command center", "Reverse stress & risk transmission", "AI intelligence",
+            "Corporate Valuation", "Portfolio Analysis", "Validation and Provenance",
+        )))
+        for section, heading in sections.items():
             app.sidebar.radio[0].set_value(section).run()
-            if section == "Integrated Stress Analysis":
-                app.date_input[0].set_value(committee.REVIEW_DATE).run()
-            self.assertFalse(app.exception, section)
-            self.assertFalse(app.error, section)
-            self.assertIn(section, [header.value for header in app.header])
-            if section == "Integrated Stress Analysis":
-                self.assertIn("Draft outcome: escalate to committee review", [w.value for w in app.warning])
-                self.assertEqual(app.dataframe[0].value.loc[0, "Pilot USD"], "-270.78")
-                app.number_input[0].set_value(.50).run()
-                self.assertIn("Draft outcome: thresholds not met in the displayed scenarios.",
-                              [item.value for item in app.info])
-                app.date_input[0].set_value(date(2025, 10, 31)).run()
-                self.assertIn("Analysis withheld", app.error[0].value)
-                self.assertFalse(app.dataframe)
-            if section == "Portfolio Analysis":
-                next(widget for widget in app.radio if widget.label == "Evidence mode").set_value(
-                    "Synthetic optimizer demo").run()
-                self.assertFalse(app.exception or app.error)
-                self.assertIn("Synthetic demonstration", app.warning[0].value)
+            self.assertFalse(app.exception or app.error, section)
+            self.assertIn(heading, [header.value for header in app.header])
+        app.sidebar.radio[0].set_value("Portfolio analysis").run()
+        next(widget for widget in app.radio if widget.label == "Evidence mode").set_value(
+            "Synthetic optimizer demo").run()
+        self.assertFalse(app.exception or app.error)
+        self.assertIn("Synthetic demonstration", app.warning[0].value)
+
+    def test_risk_lab_controls_and_stale_data_gate(self):
+        app = AppTest.from_file(str(committee.ROOT / "capstone_app.py")).run()
+        app.sidebar.radio[1].set_value("Frozen research").run()
+        app.sidebar.radio[0].set_value("Reverse stress & transmission").run()
+        self.assertFalse(app.error or app.exception)
+        self.assertEqual(app.metric[0].value, "$108.94702703")
+        self.assertEqual(app.metric[1].value, "$21.44")
+        app.slider[0].set_value(35.0).run()
+        self.assertEqual(app.metric[4].value, "$124.38")
+        self.assertEqual(app.metric[7].value, "Escalate")
+        app.number_input[0].set_value(.50).run()
+        self.assertEqual(app.metric[7].value, "No trigger")
+        app.checkbox[0].set_value(True).run()
+        app.slider[1].set_value(0).run()
+        self.assertEqual(app.metric[0].value, "Unreachable")
+        with patch("aegis_ui.date") as clock:
+            clock.today.return_value = date(2026, 12, 8)
+            clock.fromisoformat.side_effect = date.fromisoformat
+            app.sidebar.radio[1].set_value("Current monitoring").run()
+        self.assertIn("stale holdings", app.error[0].value)
+        self.assertFalse(app.dataframe or app.metric)
+
+    def test_reverse_trigger_matches_forward_monitor(self):
+        inputs = notebook_inputs()
+        cases = valuation_cases(inputs)
+        history = committee.reviewed_snapshot("visible-output.json")
+        holdings = committee.reviewed_snapshot("holdings.json")
+        reports = scenario_reports(cases, inputs.market_price, history, holdings, committee.REVIEW_DATE)
+        budget = reverse_stress(reports["base"], .25)
+        self.assertAlmostEqual(budget.breach_price, 108.94702702702703)
+        cases["base"]["per_share"] = budget.breach_price
+        forward = scenario_reports(cases, inputs.market_price, history, holdings, committee.REVIEW_DATE)
+        self.assertAlmostEqual(forward["base"]["portfolio"]["stress_usd"], -250)
+        self.assertAlmostEqual(reverse_stress(forward["base"], .25).remaining_usd, 0)
+        self.assertEqual(reverse_stress(forward["base"], .37).breach_price, 0)
+        self.assertIsNone(reverse_stress(forward["base"], .50).breach_price)
+        with self.assertRaisesRegex(ValueError, "stale holdings"):
+            scenario_reports(cases, inputs.market_price, history, holdings, date(2026, 11, 30), 0)
+        with self.assertRaisesRegex(ValueError, "at least 5% BIL"):
+            scenario_reports(cases, inputs.market_price, history, holdings, committee.REVIEW_DATE, .96)
 
     def test_stress_uses_computed_values(self):
         inputs = notebook_inputs()

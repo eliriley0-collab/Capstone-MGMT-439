@@ -1,28 +1,22 @@
 """Integrated investment committee foundation. Run with streamlit run capstone_app.py."""
-from datetime import date
 from math import isfinite
 
 import pandas as pd
 import streamlit as st
 
-from ai_panel import review_panel
-from ai_review import scenario_selection
+from aegis_ui import (FROZEN, LABELS, brand, command_center, evidence_dates, intelligence, risk_lab)
+from ai_panel import selected_review
 from apple import peer_valuation, reverse_dcf, sensitivity_grid, valuation_cases
 from apple_inputs import notebook_inputs, notebook_peer_inputs
-from committee import (DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP, MAX_HOLDINGS_AGE,
-                       PRICE_CROSS_CHECK, PRICE_SOURCE, REFERENCE_PRICE, REVIEW_DATE, ROOT, VALUATION_DATE, escalation,
-                       prospective_report, reviewed_snapshot)
+from committee import (PRICE_CROSS_CHECK, PRICE_SOURCE, REVIEW_DATE, ROOT, reviewed_snapshot)
 from engine import INITIAL_VALUE, NAMES, Settings, demo_data, evaluate, performance
 from verify_apple import baseline_checks
 
-st.set_page_config(page_title="Investment Committee | FIN 439", page_icon="📊", layout="wide")
-st.title("Investment Committee")
-st.caption("FIN / MGMT 439  ·  Apple valuation & ETF pilot  ·  Phase 3A")
+st.set_page_config(page_title="AEGIS | Investment Intelligence", layout="wide")
+brand()
 
-SECTIONS = ("Committee Overview", "Corporate Valuation", "Portfolio Analysis",
-            "Integrated Stress Analysis", "Validation and Provenance")
-LABELS = {"downside": "Downside", "base": "Base", "upside": "Upside",
-          "higher_ai_cost": "Higher AI cost"}
+SECTIONS = ("Command center", "Reverse stress & transmission", "AI intelligence",
+            "Corporate valuation", "Portfolio analysis", "Validation & provenance")
 ERRORS = (ValueError, KeyError, TypeError, IndexError, ArithmeticError)
 
 
@@ -87,29 +81,6 @@ def portfolio_results(result):
         st.warning(f"{optimized['status']}. No optimized allocation was issued.")
 
 
-def overview(baseline, history):
-    st.header("Committee Overview")
-    st.info("Committee question: should the ETF paper pilot use Apple look-through risk as an escalation signal?")
-    st.write("Project 1 concluded **WATCH / DEFER** on direct Apple initiation. Project 2 proposed a "
-             "**12-month, $100,000 simulated ETF pilot with zero real capital**. System approval is pending.")
-    metrics, _ = performance(history)
-    columns = st.columns(4)
-    columns[0].metric("Apple base DCF", f"${baseline['base']['per_share']:.2f}")
-    columns[1].metric("Apple reference close", f"${REFERENCE_PRICE:.2f}")
-    columns[2].metric("Optimizer historical net return", pct(metrics.loc[NAMES[2], "Annualized net"]))
-    columns[3].metric("Optimizer historical volatility", pct(metrics.loc[NAMES[2], "Realized vol."]))
-    st.subheader("Mandate")
-    st.write("VOO, SPY, BND, VB and BIL. Long-only, 5% estimated annual net return target, "
-             "5% minimum T-bill reserve, 10 bp trading cost setting, and volatility capped at the "
-             "60% SPY / 40% BND benchmark. Annual rebalances stop when the mandate is infeasible.")
-    st.subheader("Data status and limits")
-    st.write("Apple is valued as of September 24, 2026 using June-quarter opening balances. "
-             "Historical portfolio results end September 30, 2026 and cover 23 monthly holding returns. "
-             "The prospective monitor checks holdings freshness at the selected monitoring date.")
-    st.write("The valuation remains sensitive to terminal assumptions, the diluted-share proxy and capital "
-             "costs. The portfolio record has two annual decisions. Isolated Apple repricing omits spillovers.")
-
-
 def corporate(inputs, baseline, checks):
     st.header("Corporate Valuation")
     st.caption("September 24, 2026 valuation · October 19 source notebook · USD per share")
@@ -155,72 +126,6 @@ def store_operating(key):
         st.session_state[f"operating_{key}"] / 100, 6)
 
 
-def stress_page(inputs, baseline, history):
-    st.header("Integrated Stress Analysis")
-    st.caption("Prospective illustration · last verified historical target applied hypothetically · no real capital")
-    st.write("Current corporate values reprice Apple from the verified September 24 close. The monitor applies "
-             "the shock to direct Apple common-stock exposure through each ETF. The portfolio and benchmark "
-             "both use $100,000 for comparability.")
-    mode = st.radio("Stress evidence mode", ("Frozen research", "Current monitoring"), horizontal=True)
-    frozen = mode == "Frozen research"
-    if frozen:
-        as_of = st.date_input("Frozen monitoring demonstration date", value=REVIEW_DATE, max_value=date.today())
-        if as_of != REVIEW_DATE:
-            raise ValueError(f"Frozen research requires the documented monitoring demonstration date {REVIEW_DATE}.")
-        st.caption("Replays the September 24 investment analysis and November 26 monitoring demonstration. "
-                   "Only disclosures available on September 24 enter the AI prompt.")
-        inputs = notebook_inputs()
-    else:
-        as_of = date.today()
-        st.caption(f"Current monitoring uses today's date ({as_of}) for holdings freshness and disclosure cutoff. "
-                   "The September 24 price remains the reference for the hypothetical shock.")
-    review = review_panel(VALUATION_DATE if frozen else as_of, mode)
-    required = scenario_selection(review)
-    holdings = reviewed_snapshot("holdings.json")
-    st.caption(f"Equity holdings dated September 30, 2026 · {MAX_HOLDINGS_AGE}-day freshness rule. "
-               "BND, VB and BIL use disclosed mandate-based zero common-equity exposure.")
-    cases = valuation_cases(inputs)
-    edited = any(cases[name]["per_share"] != baseline[name]["per_share"] for name in cases)
-    st.caption("Valuation input: " + ("interactive operating assumptions" if edited else "frozen operating assumptions"))
-    validate_current_cases(cases)
-    reports = prospective_report(cases, inputs.market_price, history, holdings, as_of)
-    target = history["decisions"][-1]
-    st.caption(f"Target allocation carried forward from {target['date']}; historical returns are reported separately.")
-    st.dataframe(pd.DataFrame([
-        {"Scenario": LABELS[name], "Decision use": "Required" if name in required else "Exploratory",
-         "DCF / share": f"${row['scenario_value_usd']:.2f}",
-         "Apple shock": pct(row["apple_repricing_fraction"]),
-         "Pilot Apple weight": pct(row["portfolio"]["aapl_weight"]),
-         "Pilot effect": pct(row["portfolio"]["stress_fraction"]),
-         "Pilot USD": f"{row['portfolio']['stress_usd']:+,.2f}",
-         "Benchmark Apple weight": pct(row["benchmark"]["aapl_weight"]),
-         "Benchmark effect": pct(row["benchmark"]["stress_fraction"]),
-         "Benchmark USD": f"{row['benchmark']['stress_usd']:+,.2f}"}
-        for name, row in reports.items()
-    ]), hide_index=True, width="stretch")
-    st.subheader("Draft committee escalation")
-    st.caption("Student-approved experimental defaults. Edits are exploratory. A trigger requests discussion only.")
-    left, right = st.columns(2)
-    loss = left.number_input("Portfolio loss limit (%)", min_value=.01, max_value=100.0,
-                             value=DRAFT_LOSS_LIMIT_PCT, step=.01)
-    relative = right.number_input("Loss versus benchmark limit (percentage points)", min_value=.01,
-                                  max_value=100.0, value=DRAFT_RELATIVE_LIMIT_PP, step=.01)
-    st.caption("Policy evaluates required scenarios: " + ", ".join(LABELS[name] for name in required) + ".")
-    triggers = escalation({LABELS[name]: reports[name] for name in required}, loss, relative)
-    if not review or not review["approved"]:
-        st.caption("Disclosure review is incomplete or rejected. Clearance withheld; mandatory scenarios remain visible.")
-    else:
-        st.caption("Disclosure review is complete. The result is still a draft committee assessment.")
-    if triggers:
-        st.warning("Draft outcome: escalate to committee review")
-        for reason in triggers:
-            st.write(reason)
-    else:
-        st.info("Draft outcome: thresholds not met in the displayed scenarios.")
-    st.caption("Approval, allocation and trading authority remain with the committee. "
-               "Apple credit and cross-asset spillovers are outside the common-equity stress.")
-
-
 def provenance(checks, evidence):
     st.header("Validation and Provenance")
     st.markdown(f"""
@@ -260,22 +165,38 @@ def provenance(checks, evidence):
     st.caption("See README.md for setup and input limitations.")
 
 
-section = st.sidebar.radio("Committee sections", SECTIONS)
+section = st.sidebar.radio("Workspace", SECTIONS)
+monitor_mode = st.sidebar.radio("Monitoring evidence", ("Current monitoring", FROZEN))
+st.sidebar.caption("Frozen research replays reviewed evidence. Current monitoring checks evidence against today's date.")
 try:
     inputs = notebook_inputs()
     evidence = reviewed_snapshot("apple_baseline.json")
     baseline, checks = apple_baseline(inputs, evidence)
     inputs.assumptions.update(st.session_state.get("operating_values", {}))
-    if section == SECTIONS[0]:
-        overview(baseline, reviewed_snapshot("visible-output.json"))
-    elif section == SECTIONS[1]:
+    if section in SECTIONS[:3]:
+        history = reviewed_snapshot("visible-output.json")
+        holdings = reviewed_snapshot("holdings.json")
+        cases = baseline if monitor_mode == FROZEN else valuation_cases(inputs)
+        validate_current_cases(cases)
+        _, cutoff = evidence_dates(monitor_mode)
+        if section == SECTIONS[2]:
+            intelligence(monitor_mode, cases, history, holdings)
+        else:
+            review = selected_review(cutoff, monitor_mode)
+            if section == SECTIONS[0]:
+                command_center(monitor_mode, cases, history, holdings, review)
+            else:
+                risk_lab(monitor_mode, inputs, history, holdings, review, validate_current_cases)
+    elif section == SECTIONS[3]:
         corporate(inputs, baseline, checks)
-    elif section == SECTIONS[2]:
+    elif section == SECTIONS[4]:
         st.header("Portfolio Analysis")
         mode = st.radio("Evidence mode", ["Saved historical results", "Synthetic optimizer demo"], horizontal=True)
         if mode == "Saved historical results":
             history = reviewed_snapshot("visible-output.json")
             st.caption("Historical evidence · cutoff September 30, 2026 · benchmark 60% SPY / 40% BND")
+            st.caption("Long-only mandate · 5% estimated annual net return target · 5% minimum BIL · "
+                       "10 bp trading cost setting · benchmark volatility cap · no allocation on infeasibility.")
             portfolio_results(history)
             locked = reviewed_snapshot("locked-reserve-90-output.json")
             with st.expander("Prior Project 2 infeasibility evidence"):
@@ -287,8 +208,6 @@ try:
         else:
             st.warning("Synthetic demonstration. Generated prices are separate from historical and stress results.")
             portfolio_results(evaluate(*demo_data(), Settings()))
-    elif section == SECTIONS[3]:
-        stress_page(inputs, baseline, reviewed_snapshot("visible-output.json"))
     else:
         provenance(checks, evidence)
 except ERRORS as exc:

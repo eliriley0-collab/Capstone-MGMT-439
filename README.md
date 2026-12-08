@@ -1,6 +1,6 @@
-# FIN/MGMT 439 Capstone | Phase 3A
+# AEGIS — Investment Intelligence | FIN/MGMT 439
 
-**AI use.** OpenAI Codex extracted and tested the baseline calculations and implemented the preliminary stress handoff.
+**AI use.** OpenAI Codex extracted and tested baseline calculations and implemented the stress handoff and AEGIS interface. Purdue GenAI Studio interpreted Apple disclosures for human review.
 
 **Ownership and purpose.** This is Elijah Riley's educational committee project. The final analysis and decision are his. This material is for education and does not constitute investment advice.
 
@@ -27,6 +27,12 @@ streamlit run capstone_app.py
 
 The public checks and stress example require no vendor price files or credentials. `verify.py` transparently skips the exact historical class in a clean workspace without the authorized snapshot. The retained Project 2 dashboard starts with `streamlit run app.py`. Its existing saved-output and synthetic-demo paths are preserved. The integrated application entry point is `capstone_app.py`. `committee.py` loads reviewed snapshots, checks their integrity and applies draft escalation thresholds. The original `app.py` remains a separate Project 2 entry point.
 
+## AEGIS workspace
+
+- **Command center** shows the Apple DCF range, Apple look-through exposure, the greatest absolute loss-budget utilization among required cases, and draft escalation. The evidence selector defaults to Current monitoring. Choose Frozen research to replay November 26, 2026.
+- **Reverse stress & transmission** solves for the Apple valuation where isolated equity losses reach the absolute limit. Remaining capacity is the absolute budget less the selected scenario loss, with gains consuming zero budget. The case comparison contrasts the frozen assumptions and historical optimizer target with the exploratory model under the same policy and required cases. The VOO/BIL sandbox preserves the minimum BIL floor and carries no mandate approval.
+- **AI intelligence** connects source excerpts, qualitative driver findings, human disposition and the resulting scenario requirements. The archived approval applies only to the frozen disclosure cutoff.
+
 ## Sources and modules
 
 - `apple_inputs.py` supplies opening balances, operating drivers, capital-cost inputs, and peer inputs from the local October 19 executed notebook. `apple.py` accepts those inputs explicitly and computes the forecast, DCF, scenarios, sensitivity, reverse DCF, and peer cross-check. Amounts are USD millions except per-share amounts. `apple_baseline.json` records the source notebook SHA-256 and comparison targets extracted from its saved output.
@@ -49,17 +55,17 @@ All 54 original check labels and outcomes were reproduced. Five are checks again
 
 ## Draft escalation and data controls
 
-The demo triggers committee review if any required scenario projects either a portfolio loss of **0.25% or more** of simulated capital or portfolio underperformance versus the benchmark of **0.10 percentage points or more**. Elijah Riley approved these defaults as experimental policy assumptions. Edits in the app are exploratory. At the defaults, the downside scenario breaches the absolute limit at about 0.27%, while the relative limit does not trigger. No outcome authorizes trading. The capstone Locked Changed-Input Record is outside this phase.
+The demo triggers committee review if any required scenario projects either a portfolio loss of **0.25% or more** of simulated capital or portfolio underperformance versus the benchmark of **0.10 percentage points or more**. Elijah Riley approved these defaults as experimental policy assumptions. Edits in the app are exploratory. At the defaults, the downside scenario breaches the absolute limit at about 0.27%, while the relative limit does not trigger. No outcome authorizes trading. The original Locked Changed-Input run and the AEGIS scenario lab serve separate purposes. See the [submission audit](docs/validation-and-ai-use.md#capstone-submission-audit).
 
 The app validates the frozen historical output and holdings files against reviewed hashes. It checks the reference price, historical target compliance, current DCF values, and the availability and freshness of the holdings. The supported September 30 equity snapshot is at most 60 calendar days old through November 29, 2026. The date picker allows replay as of the documented review date of November 26, clearly separate from an assessment of current holdings. Refresh and review the holdings evidence before extending use beyond that window. The source factsheets can roll to future periods at the same URLs. The app bundles the reviewed values and links, rather than downloading updated values on launch.
 
 
 ## Purdue GenAI Studio disclosure review
 
-In **Integrated Stress Analysis → Purdue GenAI disclosure review**, choose an evidence mode first.
+Select **Monitoring evidence** in the sidebar, then open **AI intelligence** for the Purdue GenAI workflow.
 
 - **Frozen research** reproduces the September 24, 2026 valuation and the November 26 monitoring demonstration with the original assumptions. The AI evidence cutoff is September 24. A newly executed AI review is dated at its actual execution and is a retrospective interpretation.
-- **Current monitoring** uses the local current date for evidence availability and holdings age. Corporate sliders feed the stress model in this mode. The model retains the September 24 reference price and the hypothetical historical ETF target. It adds the reviewed FY2026 filing once eligible. It does not claim to revalue Apple from a current close. The September holdings become stale after November 29 and current monitoring withholds the outcome until reviewed data are refreshed.
+- **Current monitoring** uses the local current date for evidence availability and holdings age. Corporate sliders feed the current model. The reverse stress lab allows a separate exploratory Products gross margin and VOO/BIL mix. The model retains the September 24 reference price and the hypothetical historical ETF target. It adds the reviewed FY2026 filing once eligible. It does not claim to revalue Apple from a current close. The September holdings become stale after November 29 and current monitoring withholds the outcome until reviewed data are refreshed.
 
 ### Live API
 
@@ -80,6 +86,6 @@ If the API is unavailable, copy the exact prompt shown in the app into GenAI Stu
 
 The machine gate validates JSON shape, source and exact evidence anchor, filing availability, permissible risk-driver-scenario links and qualitative narrative bounds. A named reviewer must decide whether the prose is supported. An approved AI spending interpretation makes the existing higher AI-cost scenario required for escalation. Base and downside always remain required. Upside remains exploratory. A rejected or missing review leaves the baseline draft signal visible with clearance withheld. The filings support the R&D linkage; the existing case also changes capex as a model assumption. AI cannot set either number.
 
-The thresholds remain provisional. They apply to one isolated Apple equity shock and a hypothetical target, with no claim about optimal risk tolerance, empirical calibration, probability, portfolio-wide losses or trading authority. Phase 2B test fixtures are synthetic and stay in the test suite. Phase 2C captured a [genuine Purdue response](evidence/purdue-live-frozen-20261126T183448Z.json) that passed automated validation. Elijah Riley selected approval with qualifications for both interpretations. In **Frozen research**, choose **Recorded qualified approval** to replay the saved review; the original response is preserved. See [validation and AI use](docs/validation-and-ai-use.md).
+The thresholds remain provisional. They apply to one isolated Apple equity shock and a hypothetical target, with no claim about optimal risk tolerance, empirical calibration, probability, portfolio-wide losses or trading authority. Phase 2B test fixtures are synthetic and stay in the test suite. Phase 2C captured a [genuine Purdue response](evidence/purdue-live-frozen-20261126T183448Z.json) that passed automated validation. Elijah Riley selected approval with qualifications for both interpretations. In **Frozen research**, **Recorded qualified approval** replays the saved review by default; the original response is preserved. See [validation and AI use](docs/validation-and-ai-use.md).
 
 See [the locked-test procedure](docs/locked-handoff-procedure.md) and [blank prediction template](docs/locked-prediction-template.md).
