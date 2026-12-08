@@ -8,6 +8,7 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
 import committee
+from aegis_report import committee_report
 from aegis_risk import reverse_stress, scenario_reports
 from apple import valuation_cases
 from apple_inputs import notebook_inputs
@@ -16,25 +17,53 @@ from apple_inputs import notebook_inputs
 class CommitteeChecks(TestCase):
     def test_all_sections_and_synthetic_mode(self):
         app = AppTest.from_file(str(committee.ROOT / "capstone_app.py")).run()
-        app.sidebar.radio[1].set_value("Frozen research").run()
-        sections = dict(zip(app.sidebar.radio[0].options, (
-            "Executive command center", "Reverse stress & risk transmission", "AI intelligence",
-            "Corporate Valuation", "Portfolio Analysis", "Validation and Provenance",
-        )))
+        sections = {
+            "Overview": "Portfolio overview", "Research": "Apple valuation",
+            "Portfolio": "Portfolio performance", "Intelligence": "Disclosure intelligence",
+            "Validation": "Validation",
+        }
         for section, heading in sections.items():
-            app.sidebar.radio[0].set_value(section).run()
+            app.button(key=f"mainnav:{section}").click().run()
             self.assertFalse(app.exception or app.error, section)
-            self.assertIn(heading, [header.value for header in app.header])
-        app.sidebar.radio[0].set_value("Portfolio analysis").run()
-        next(widget for widget in app.radio if widget.label == "Evidence mode").set_value(
+            self.assertIn(heading, [title.value for title in app.title])
+        app.button(key="mainnav:Portfolio").click().run()
+        next(widget for widget in app.selectbox if widget.label == "Portfolio dataset").set_value(
             "Synthetic optimizer demo").run()
         self.assertFalse(app.exception or app.error)
         self.assertIn("Synthetic demonstration", app.warning[0].value)
 
+    def test_download_uses_selected_assumptions_and_excludes_stale_results(self):
+        app = AppTest.from_file(str(committee.ROOT / "capstone_app.py")).run()
+        app.button(key="mainnav:Research").click().run()
+        app.button(key="researchnav:Reverse stress").click().run()
+        app.slider[0].set_value(35.0)
+        app.number_input[0].set_value(.26)
+        app.checkbox[0].set_value(True).run()
+        app.slider[1].set_value(6)
+        with patch("aegis_ui.committee_report", wraps=committee_report) as build:
+            app.run()
+            self.assertFalse(app.error or app.exception)
+            self.assertEqual(len(app.get("download_button")), 1)
+            report = committee_report(**build.call_args.kwargs)
+            for phrase in ("products_gross_margin: 0.35", "0.26% ($260.00)", "VOO 6.00%",
+                           "BIL 94.00%", "$124.38", "Disclosure cutoff: 2026-09-24",
+                           "approve with qualifications", "Limitations"):
+                self.assertIn(phrase, report)
+            app.button(key="mainnav:Overview").click().run()
+            with patch("aegis_ui.date") as clock:
+                clock.today.return_value = date(2026, 12, 8)
+                clock.fromisoformat.side_effect = date.fromisoformat
+                app.selectbox(key="monitor_mode").set_value("Current monitoring").run()
+            report = committee_report(**build.call_args.kwargs)
+            self.assertIn("Draft signal: Withheld", report)
+            self.assertIn("stale holdings", report)
+            self.assertNotIn("-270.78", report)
+            self.assertIn("Human review: pending", report)
+
     def test_risk_lab_controls_and_stale_data_gate(self):
         app = AppTest.from_file(str(committee.ROOT / "capstone_app.py")).run()
-        app.sidebar.radio[1].set_value("Frozen research").run()
-        app.sidebar.radio[0].set_value("Reverse stress & transmission").run()
+        app.button(key="mainnav:Research").click().run()
+        app.button(key="researchnav:Reverse stress").click().run()
         self.assertFalse(app.error or app.exception)
         self.assertEqual(app.metric[0].value, "$108.94702703")
         self.assertEqual(app.metric[1].value, "$21.44")
@@ -49,7 +78,7 @@ class CommitteeChecks(TestCase):
         with patch("aegis_ui.date") as clock:
             clock.today.return_value = date(2026, 12, 8)
             clock.fromisoformat.side_effect = date.fromisoformat
-            app.sidebar.radio[1].set_value("Current monitoring").run()
+            app.selectbox(key="monitor_mode").set_value("Current monitoring").run()
         self.assertIn("stale holdings", app.error[0].value)
         self.assertFalse(app.dataframe or app.metric)
 

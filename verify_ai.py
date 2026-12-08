@@ -106,8 +106,7 @@ class AIReviewChecks(TestCase):
 
     def test_manual_human_correction_in_app(self):
         app = AppTest.from_file(str(ROOT / "capstone_app.py")).run()
-        app.sidebar.radio[1].set_value("Frozen research").run()
-        app.sidebar.radio[0].set_value("AI intelligence").run()
+        app.button(key="mainnav:Intelligence").click().run()
         next(widget for widget in app.radio if widget.label == "Purdue GenAI response route").set_value("Manual fallback").run()
         next(widget for widget in app.text_input if widget.label == "API access failure or blocker").set_value("Synthetic test")
         next(widget for widget in app.text_input if widget.label == "Model shown in GenAI Studio").set_value("Fixture only")
@@ -122,7 +121,8 @@ class AIReviewChecks(TestCase):
         app.checkbox[0].check()
         next(button for button in app.button if button.label == "Record human review").click().run()
         self.assertFalse(app.exception or app.error)
-        app.sidebar.radio[0].set_value("Reverse stress & transmission").run()
+        app.button(key="mainnav:Research").click().run()
+        app.button(key="researchnav:Reverse stress").click().run()
         self.assertFalse(app.exception or app.error)
         table = next(item.value for item in app.dataframe if "Decision use" in item.value)
         values = table.query("View == 'Scenario'").set_index("Case")["Decision use"]

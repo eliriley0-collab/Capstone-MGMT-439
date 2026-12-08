@@ -2,17 +2,19 @@
 from copy import deepcopy
 from datetime import date
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
+from aegis_report import committee_report
 from aegis_risk import reverse_stress, scenario_reports
-from ai_panel import review_panel
+from ai_panel import RISKS, review_panel
 from ai_review import scenario_selection
 from apple import valuation_cases
 from apple_inputs import notebook_inputs
 from committee import (DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP, MAX_HOLDINGS_AGE,
-                       REFERENCE_PRICE, REVIEW_DATE, VALUATION_DATE, escalation, reviewed_snapshot)
-from engine import NAMES
+                       REFERENCE_PRICE, REVIEW_DATE, VALUATION_DATE, escalation)
+from engine import INITIAL_VALUE, NAMES
 
 LABELS = {"downside": "Downside", "base": "Base", "upside": "Upside",
           "higher_ai_cost": "Higher AI cost"}
@@ -22,17 +24,100 @@ FROZEN = "Frozen research"
 def brand():
     st.markdown("""
 <style>
-[data-testid="stMainBlockContainer"] {padding-top: 4.5rem; max-width: 80rem;}
-[data-testid="stSidebar"] {border-right: 1px solid #91a4ba55;}
-.aegis-name {font-size: 2.65rem; line-height: 1.1; font-weight: 750; letter-spacing: .12em;}
-.aegis-sub {font-size: .95rem; letter-spacing: .08em; margin: .5rem 0 1.65rem;}
-[data-testid="stMetric"] {border: 1px solid #91a4ba55; border-top: 3px solid #308785;
-    border-radius: .45rem; padding: .85rem 1rem; height: 100%;}
-[data-testid="stMetricValue"] {font-size: clamp(1.05rem, 2.1vw, 1.8rem);}
-[data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {white-space: normal; overflow-wrap: anywhere;}
+:root {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;}
+.stApp, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2, .stApp h3, .stApp p {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+[data-testid="stMainBlockContainer"] {padding-top: 4.3rem; max-width: 76rem;}
+[data-testid="stHeader"] {background: #f6f6f3;}
+[data-testid="stAppDeployButton"] {display:none;}
+.stApp h1 {font-weight: 670; letter-spacing: -.055em; line-height: 1.12;}
+.stApp h2, .stApp h3 {font-weight: 630; letter-spacing: -.035em;}
+.aegis-brand {display:flex; gap:.8rem; align-items:baseline; padding-bottom:.1rem;}
+.aegis-name {font-size:1.35rem;font-weight:750;letter-spacing:.13em;color:#212428;}
+.aegis-sub {font-size:.78rem;color:#5b6063;}
+[data-testid="stMetric"] {background:#fff;border:1px solid #e1e3df;border-radius:1rem;padding:1rem 1.12rem;}
+[data-testid="stMetricValue"] {font-size:clamp(1.1rem, 2.6vw, 1.85rem);letter-spacing:-.045em;}
+[data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {white-space:normal;overflow-wrap:anywhere;}
+[data-testid="stVerticalBlockBorderWrapper"], .st-key-risk_summary, .st-key-valuation_summary,
+[class*="st-key-insight_"] {background:#fff;border-radius:1rem;}
+.stButton button, .stDownloadButton button {border-radius:.7rem;font-weight:600;}
+html [class~="st-key-mainnav"] {padding-bottom:.9rem;border-bottom:1px solid #e1e3df;}
+html [class~="st-key-mainnav"] [data-testid="stHorizontalBlock"] {gap:.35rem;}
+html [class~="st-key-mainnav"] button {min-height:2.35rem;padding:.3rem .42rem;}
+html [class~="st-key-mainnav"] button[kind="secondary"] {background:transparent;border-color:transparent;}
+html [class~="st-key-mainnav"] button[kind="primary"] {background:#e7eae7;color:#212428;border-color:transparent;}
+.budget-track {height:.55rem;border-radius:1rem;background:#edece8;overflow:hidden;margin:.45rem 0 .6rem;}
+.budget-track span {height:100%;display:block;border-radius:inherit;}
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] {padding-top:3.6rem;}
+    html [class~="st-key-mainnav"] [data-testid="stHorizontalBlock"] {display:flex;flex-wrap:wrap;}
+    html [class~="st-key-mainnav"] [data-testid="stColumn"] {width:auto!important;flex:1 0 29%!important;}
+}
 </style>
-<div class="aegis-name">AEGIS</div><div class="aegis-sub">INVESTMENT INTELLIGENCE</div>
+<div class="aegis-brand"><span class="aegis-name">AEGIS</span><span class="aegis-sub">Investment Intelligence</span></div>
 """, unsafe_allow_html=True)
+
+
+def navigation(key, options):
+    def choose(value):
+        st.session_state[key] = value
+
+    active = st.session_state.setdefault(key, options[0])
+    with st.container(key=key):
+        for option, column in zip(options, st.columns(len(options))):
+            column.button(option, key=f"{key}:{option}", type="primary" if option == active else "secondary",
+                          width="stretch", on_click=choose, args=(option,))
+    return active
+
+
+def valuation_range(cases):
+    names = ("downside", "base", "upside")
+    points = [{"Case": LABELS[name], "Value": cases[name]["per_share"]} for name in names]
+    frame = pd.DataFrame(points).sort_values("Value", kind="stable")
+    low, high = frame["Value"].iloc[[0, -1]]
+    padding = max((high - low) * .12, 1)
+    chart = alt.Chart(frame).encode(
+        x=alt.X("Value:Q", title="USD per Apple share",
+                scale=alt.Scale(domain=[max(0, low - padding), high + padding], nice=False, zero=False),
+                axis=alt.Axis(format="$,.0f", grid=False, tickCount=5)),
+        y=alt.value(34),
+        tooltip=["Case", alt.Tooltip("Value:Q", format="$.2f")],
+    )
+    st.altair_chart((chart.mark_line(color="#aab3b7", strokeWidth=2) +
+                     chart.mark_circle(color="#344f62", size=100)).properties(height=72).configure_view(stroke=None),
+                    use_container_width=True)
+    columns = st.columns(3)
+    for column, point in zip(columns, points):
+        column.caption(f"{point['Case']} · ${point['Value']:.2f}")
+
+
+def budget_bar(budget, limit):
+    used = budget.utilization
+    color = "#a66132" if used >= 1 else "#57796c"
+    st.markdown(f'<div class="budget-track" role="progressbar" aria-label="Absolute loss budget" '
+                f'aria-valuemin="0" aria-valuemax="100" aria-valuenow="{min(100, used * 100):.1f}" '
+                f'aria-valuetext="{used:.1%} used"><span style="width:{min(100, used * 100):.2f}%;'
+                f'background:{color}"></span></div>', unsafe_allow_html=True)
+    st.caption(f"Modeled loss {budget.loss_usd:,.2f} USD · Threshold {limit:,.2f} USD")
+
+
+def download_decision(mode, model, cases, history, holdings, review, reports, required, triggers,
+                      loss, relative, selected, budget, *, voo=None, blocked=None):
+    as_of, cutoff = evidence_dates(mode)
+    target = history["decisions"][-1]
+    weights = target["portfolios"][NAMES[2]]["weights"]
+    if voo is not None:
+        weights = dict.fromkeys(weights, 0.0)
+        weights.update(VOO=voo, BIL=1 - voo)
+    report = committee_report(
+        mode=mode, as_of=as_of, cutoff=cutoff, model=model, cases=cases, target=target,
+        holdings=holdings, review=review, reports=reports, required=required, triggers=triggers,
+        loss=loss, relative=relative, selected=selected, budget=budget, weights=weights,
+        hypothetical=voo is not None, blocked=blocked,
+    )
+    st.download_button("Download committee report", report, "aegis-committee-report.md",
+                       "text/markdown", on_click="ignore")
 
 
 def evidence_dates(mode):
@@ -74,15 +159,6 @@ def outcome(triggers):
     return "Escalate" if triggers else "No trigger"
 
 
-def decision(triggers):
-    if triggers:
-        st.warning("Escalate for committee review")
-        for trigger in triggers:
-            st.write(trigger)
-    else:
-        st.info("No policy threshold met")
-
-
 def approval_status(review):
     if not review or not review["approved"]:
         st.caption("Human disclosure approval pending or rejected · monitoring clearance withheld.")
@@ -91,53 +167,88 @@ def approval_status(review):
                    "Committee authorization remains pending.")
 
 
-def command_center(mode, cases, history, holdings, review):
-    st.header("Executive command center")
-    evidence_status(mode, holdings)
-    values = [cases[name]["per_share"] for name in ("downside", "base", "upside")]
-    cards = st.columns(4)
-    cards[0].metric("Apple DCF range", f"${min(values):.2f}–${max(values):.2f}")
-    cards[0].caption("Modeled downside to upside · USD per share")
-    allocation_caption(history)
-    approval_status(review)
+def command_center(mode, model, cases, history, holdings, review):
+    st.title("Portfolio overview")
     as_of, _ = evidence_dates(mode)
+    st.caption(f"{mode} · {as_of:%B %d, %Y} · Paper pilot")
+    required = scenario_selection(review)
+    loss, relative = DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP
+    blocked = None
+    reports = {}
     try:
         reports = scenario_reports(cases, REFERENCE_PRICE, history, holdings, as_of)
     except ValueError as exc:
-        cards[1].metric("Pilot Apple exposure", "Withheld")
-        cards[2].metric("Risk budget use", "Withheld")
-        cards[3].metric("Draft recommendation", "Withheld")
-        st.warning(f"Monitoring withheld. {exc}")
-        st.caption("Frozen research replays the dated evidence. The DCF remains anchored to September research inputs.")
-        return
-    required = scenario_selection(review)
-    worst = min(required, key=lambda name: reports[name]["portfolio"]["stress_usd"])
-    budget = reverse_stress(reports[worst], DRAFT_LOSS_LIMIT_PCT)
-    triggers = reasons(reports, required, DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP)
-    cards[1].metric("Pilot Apple exposure", f"{reports[worst]['portfolio']['aapl_weight']:.3%}")
-    cards[1].caption(f"Benchmark {reports[worst]['benchmark']['aapl_weight']:.3%}")
-    cards[2].metric("Risk budget use", f"{budget.utilization:.1%}")
-    cards[2].caption(f"{LABELS[worst]} · {budget.remaining_usd:+,.2f} USD capacity")
-    cards[3].metric("Draft recommendation", outcome(triggers))
-    cards[3].caption("Paper pilot escalation policy")
-    st.caption(f"Required cases · {required_labels(required)}")
-    decision(triggers)
-    st.caption("The proposed pilot uses $100,000 of simulated capital. Direct Apple initiation was WATCH / DEFER "
-               "in the historical Project 1 decision.")
+        blocked = str(exc)
+
+    triggers = reasons(reports, required, loss, relative) if reports else []
+    downside = reports.get("downside")
+    worst = min(required, key=lambda name: reports[name]["portfolio"]["stress_usd"]) if reports else "downside"
+    budget = reverse_stress(reports[worst], loss) if reports else None
+    headline = st.columns(4)
+    headline[0].metric("Simulated portfolio", f"${INITIAL_VALUE:,.0f}")
+    headline[0].caption("Paper pilot capital")
+    headline[1].metric("Committee review", "Withheld" if blocked else outcome(triggers))
+    headline[2].metric("Apple exposure", f"{downside['portfolio']['aapl_weight']:.3%}" if downside else "Withheld")
+    if downside:
+        headline[2].caption(f"${INITIAL_VALUE * downside['portfolio']['aapl_weight']:,.2f} look-through exposure")
+    headline[3].metric("Downside loss", f"${max(0, -downside['portfolio']['stress_usd']):,.2f}" if downside else "Withheld")
+    if blocked:
+        st.warning(f"Current stress results withheld. {blocked} Choose Frozen research for the reviewed replay.")
+    elif triggers:
+        st.warning(" ".join(triggers))
+    else:
+        st.info("All required cases are within the selected policy thresholds.")
+
+    risk, valuation = st.columns(2)
+    with risk, st.container(border=True, key="risk_summary"):
+        st.subheader("Absolute loss budget")
+        if budget:
+            st.markdown(f"**{budget.utilization:.1%}** utilized")
+            budget_bar(budget, INITIAL_VALUE * loss / 100)
+            critical = "Unreachable" if budget.breach_price is None else f"${budget.breach_price:,.8f}"
+            st.write(f"**{critical}** · Apple valuation trigger per share")
+        else:
+            st.write("Awaiting reviewed holdings.")
+            st.caption(f"Policy threshold ${INITIAL_VALUE * loss / 100:,.2f} · {loss:.2f}% of simulated capital")
+    with valuation, st.container(border=True, key="valuation_summary"):
+        st.subheader("Apple valuation range")
+        st.caption("September 2026 research inputs · modeled DCF")
+        valuation_range(cases)
+
+    st.subheader("Risk insights")
+    if review and review["approved"]:
+        st.caption(f"Human review · {review['disposition']} · {review['reviewer']}")
+        findings = review["approved"]["risks"]
+        for column, finding in zip(st.columns(len(findings)), findings):
+            with column, st.container(border=True, key=f"insight_{finding['risk_id']}"):
+                st.write(f"**{RISKS[finding['risk_id']]}**")
+                st.caption(finding["mechanism"])
+    else:
+        approval_status(review)
+    with st.expander("Evidence and method"):
+        evidence_status(mode, holdings)
+        allocation_caption(history)
+        st.caption(f"Required cases · {required_labels(required)}. Budget use reflects the largest required loss.")
+    download_decision(mode, model, cases, history, holdings, review, reports, required, triggers,
+                      loss, relative, worst, budget, blocked=blocked)
 
 
 def risk_lab(mode, inputs, history, holdings, review, validate_cases):
-    st.header("Reverse stress & risk transmission")
-    evidence_status(mode, holdings)
-    allocation_caption(history)
+    st.title("Reverse stress")
+    with st.expander("Evidence and allocation details"):
+        evidence_status(mode, holdings)
+        allocation_caption(history)
     as_of, _ = evidence_dates(mode)
     original = notebook_inputs()
     before_cases = valuation_cases(original)
     # Gate the lab before showing any current stress result.
-    before = scenario_reports(before_cases, original.market_price, history, holdings, as_of)
+    try:
+        before = scenario_reports(before_cases, original.market_price, history, holdings, as_of)
+    except ValueError as exc:
+        st.error(f"Analysis withheld: {exc}")
+        return
     model = deepcopy(original if mode == FROZEN else inputs)
-    st.caption("Scenario lab · exploratory controls compared with frozen corporate assumptions. "
-               "The original experiment record is preserved separately.")
+    st.caption("Explore how a margin or allocation change affects the monitored policy limits.")
     case_col, allocation_col = st.columns(2)
     with case_col:
         margin = st.slider("Products gross margin (%)", 20.0, 60.0,
@@ -159,7 +270,8 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
     validate_cases(cases)
     after = scenario_reports(cases, model.market_price, history, holdings, as_of, voo)
     required = scenario_selection(review)
-    selected = st.selectbox("Scenario to inspect", list(LABELS), index=1, format_func=LABELS.get)
+    selected = st.selectbox("Scenario to inspect", list(LABELS), index=1, format_func=LABELS.get,
+                            key=f"lab_case:{mode}", width=285)
     row = after[selected]
     budget = reverse_stress(row, loss)
     limit = row["capital_usd"] * loss / 100
@@ -222,13 +334,23 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
     })
     st.write(f"Baseline **{outcome(old_triggers)}** → Scenario **{outcome(new_triggers)}**")
     st.caption(f"Both use the same limits and required cases · {required_labels(required)}.")
-    st.write("Baseline triggers · " + (" ".join(old_triggers) or "None."))
-    st.write("Scenario triggers · " + (" ".join(new_triggers) or "None."))
+    if old_triggers == new_triggers:
+        st.write("The same policy tests determine both outcomes." if new_triggers
+                 else "All required cases stay within both limits.")
+    elif bool(old_triggers) == bool(new_triggers):
+        st.write("The cases or limits driving escalation changed. At least one required case still breaches policy.")
+    else:
+        st.write("The selected assumptions moved the required cases across a policy limit.")
+    with st.expander("Decision rationale"):
+        st.write("Baseline triggers · " + (" ".join(old_triggers) or "None."))
+        st.write("Scenario triggers · " + (" ".join(new_triggers) or "None."))
+    download_decision(mode, model, cases, history, holdings, review, after, required, new_triggers,
+                      loss, relative, selected, budget, voo=voo)
     approval_status(review)
 
 
 def intelligence(mode, cases, history, holdings):
-    st.header("AI intelligence")
+    st.title("Disclosure intelligence")
     evidence_status(mode, holdings)
     as_of, cutoff = evidence_dates(mode)
     review = review_panel(cutoff, mode)

@@ -11,8 +11,7 @@ class RecordedReviewChecks(TestCase):
     def test_frozen_app_replays_the_recorded_review_and_outcome(self):
         comparison = json.loads((ROOT / "evidence/phase3a-outcome-comparison.json").read_text())
         app = AppTest.from_file(str(ROOT / "capstone_app.py")).run()
-        app.sidebar.radio[1].set_value("Frozen research").run()
-        app.sidebar.radio[0].set_value("AI intelligence").run()
+        app.button(key="mainnav:Intelligence").click().run()
         self.assertFalse(app.error or app.exception)
         paragraphs = " ".join(item.value for item in app.markdown)
         self.assertIn("Before approval **Base, Downside**", paragraphs)
@@ -24,8 +23,8 @@ class RecordedReviewChecks(TestCase):
         self.assertIn("**Before approval · Escalate**", paragraphs)
         self.assertIn("**With selected review · Escalate**", paragraphs)
         next(r for r in app.radio if r.label == "Purdue GenAI response route").set_value("Saved response").run()
-        app.sidebar.radio[0].set_value("Command center").run()
-        self.assertIn("Required cases · Base, Downside", [item.value for item in app.caption])
+        app.button(key="mainnav:Overview").click().run()
+        self.assertTrue(any(item.value.startswith("Required cases · Base, Downside.") for item in app.caption))
         self.assertFalse(app.exception or app.error)
 
 

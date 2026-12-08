@@ -29,8 +29,8 @@ The public checks and stress example require no vendor price files or credential
 
 ## AEGIS workspace
 
-- **Command center** shows the Apple DCF range, Apple look-through exposure, the greatest absolute loss-budget utilization among required cases, and draft escalation. The evidence selector defaults to Current monitoring. Choose Frozen research to replay November 26, 2026.
-- **Reverse stress & transmission** solves for the Apple valuation where isolated equity losses reach the absolute limit. Remaining capacity is the absolute budget less the selected scenario loss, with gains consuming zero budget. The case comparison contrasts the frozen assumptions and historical optimizer target with the exploratory model under the same policy and required cases. The VOO/BIL sandbox preserves the minimum BIL floor and carries no mandate approval.
+- **Overview** shows the Apple DCF range, Apple look-through exposure, the greatest absolute loss-budget utilization among required cases, and draft escalation. The evidence selector opens in the November 26, 2026 Frozen research replay. Current monitoring checks holdings against the current date.
+- **Research → Reverse stress** solves for the Apple valuation where isolated equity losses reach the absolute limit. Remaining capacity is the absolute budget less the selected scenario loss, with gains consuming zero budget. The case comparison contrasts the frozen assumptions and historical optimizer target with the exploratory model under the same policy and required cases. The VOO/BIL sandbox preserves the minimum BIL floor and carries no mandate approval. Overview and Reverse stress offer a downloadable Markdown report for the displayed run.
 - **AI intelligence** connects source excerpts, qualitative driver findings, human disposition and the resulting scenario requirements. The archived approval applies only to the frozen disclosure cutoff.
 
 ## Sources and modules
@@ -62,7 +62,7 @@ The app validates the frozen historical output and holdings files against review
 
 ## Purdue GenAI Studio disclosure review
 
-Select **Monitoring evidence** in the sidebar, then open **AI intelligence** for the Purdue GenAI workflow.
+Open **Intelligence** and select the evidence mode for the Purdue GenAI workflow.
 
 - **Frozen research** reproduces the September 24, 2026 valuation and the November 26 monitoring demonstration with the original assumptions. The AI evidence cutoff is September 24. A newly executed AI review is dated at its actual execution and is a retrospective interpretation.
 - **Current monitoring** uses the local current date for evidence availability and holdings age. Corporate sliders feed the current model. The reverse stress lab allows a separate exploratory Products gross margin and VOO/BIL mix. The model retains the September 24 reference price and the hypothetical historical ETF target. It adds the reviewed FY2026 filing once eligible. It does not claim to revalue Apple from a current close. The September holdings become stale after November 29 and current monitoring withholds the outcome until reviewed data are refreshed.

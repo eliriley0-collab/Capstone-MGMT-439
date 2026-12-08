@@ -4,7 +4,7 @@ from math import isfinite
 import pandas as pd
 import streamlit as st
 
-from aegis_ui import (FROZEN, LABELS, brand, command_center, evidence_dates, intelligence, risk_lab)
+from aegis_ui import (FROZEN, LABELS, brand, command_center, evidence_dates, intelligence, navigation, risk_lab)
 from ai_panel import selected_review
 from apple import peer_valuation, reverse_dcf, sensitivity_grid, valuation_cases
 from apple_inputs import notebook_inputs, notebook_peer_inputs
@@ -15,8 +15,7 @@ from verify_apple import baseline_checks
 st.set_page_config(page_title="AEGIS | Investment Intelligence", layout="wide")
 brand()
 
-SECTIONS = ("Command center", "Reverse stress & transmission", "AI intelligence",
-            "Corporate valuation", "Portfolio analysis", "Validation & provenance")
+SECTIONS = ("Overview", "Research", "Portfolio", "Intelligence", "Validation")
 ERRORS = (ValueError, KeyError, TypeError, IndexError, ArithmeticError)
 
 
@@ -57,7 +56,8 @@ def portfolio_results(result):
     metrics, growth = performance(result)
     if not metrics.empty:
         growth.index = pd.to_datetime(growth.index)
-        st.line_chart(growth * INITIAL_VALUE, x_label="Date", y_label="Simulated value (USD)")
+        st.line_chart(growth * INITIAL_VALUE, x_label="Date", y_label="Simulated value (USD)",
+                      color=["#293f50", "#798991", "#556e66", "#ad8f71"], height=300)
         st.dataframe(metrics.apply(lambda column: column.map(pct)), width="stretch")
     else:
         st.info("No complete common performance period is available.")
@@ -82,7 +82,7 @@ def portfolio_results(result):
 
 
 def corporate(inputs, baseline, checks):
-    st.header("Corporate Valuation")
+    st.title("Apple valuation")
     st.caption("September 24, 2026 valuation · October 19 source notebook · USD per share")
     st.subheader("Operating assumptions")
     sliders = (
@@ -127,26 +127,32 @@ def store_operating(key):
 
 
 def provenance(checks, evidence):
-    st.header("Validation and Provenance")
-    st.markdown(f"""
-- **Apple notebook.** October 19, 2026; SHA-256 `{evidence['notebook_sha256']}`.
-  [FY2025 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm)
-  and [June 2026 10-Q](https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm).
-- **Reference quote.** September 24 regular-session close, USD 335.92, checked against
-  [Apple investor relations]({PRICE_SOURCE}) and the [historical close column]({PRICE_CROSS_CHECK}).
-  The dividend-adjusted close is a different series.
-- **Portfolio.** [Project 2 frozen revision](https://github.com/eliriley0-collab/Project-2-MGMT-439/commit/f6169faa95169eb6c4a192cc51b331c107ea732d).
-  Public saved evidence is bundled. Exact historical replay requires the locally authorized snapshot.
-""")
-    try:
-        holdings = reviewed_snapshot("holdings.json")
-        for ticker, row in holdings.items():
-            st.markdown(f"- **{ticker}** · {pct(row['weight'])} · {row['basis']} · "
-                        f"dated {row['as_of'] or 'mandate assumption'} · [source]({row['source']})")
-    except ERRORS as exc:
-        st.warning(str(exc))
-    st.caption(f"Reference and holdings evidence reviewed on {REVIEW_DATE}. "
-               "Indicative factsheet weights are rounded. Zero exposures are modeled from fund mandates.")
+    st.title("Validation")
+    st.caption("Model checks, evidence provenance and reproducibility")
+    cards = st.columns(3)
+    cards[0].metric("Apple baseline checks", f"{sum(passed for _, passed in checks)}/{len(checks)}")
+    cards[1].metric("Notebook evidence", "Verified")
+    cards[2].metric("ETF replay", "Saved evidence")
+    with st.expander("Source records and holdings", expanded=True):
+        st.markdown(f"""
+    - **Apple notebook.** October 19, 2026; SHA-256 `{evidence['notebook_sha256']}`.
+      [FY2025 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm)
+      and [June 2026 10-Q](https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm).
+    - **Reference quote.** September 24 regular-session close, USD 335.92, checked against
+      [Apple investor relations]({PRICE_SOURCE}) and the [historical close column]({PRICE_CROSS_CHECK}).
+      The dividend-adjusted close is a different series.
+    - **Portfolio.** [Project 2 frozen revision](https://github.com/eliriley0-collab/Project-2-MGMT-439/commit/f6169faa95169eb6c4a192cc51b331c107ea732d).
+      Public saved evidence is bundled. Exact historical replay requires the locally authorized snapshot.
+    """)
+        try:
+            holdings = reviewed_snapshot("holdings.json")
+            for ticker, row in holdings.items():
+                st.markdown(f"- **{ticker}** · {pct(row['weight'])} · {row['basis']} · "
+                            f"dated {row['as_of'] or 'mandate assumption'} · [source]({row['source']})")
+        except ERRORS as exc:
+            st.warning(str(exc))
+        st.caption(f"Reference and holdings evidence reviewed on {REVIEW_DATE}. "
+                   "Indicative factsheet weights are rounded. Zero exposures are modeled from fund mandates.")
     with st.expander("54 migrated Apple checks"):
         st.dataframe(pd.DataFrame(checks, columns=["Check", "Passed"]), hide_index=True, width="stretch")
     st.write("Five filing-anchor assertions, eight scenario or input-behavior checks, and 41 internal assertions. "
@@ -165,38 +171,48 @@ def provenance(checks, evidence):
     st.caption("See README.md for setup and input limitations.")
 
 
-section = st.sidebar.radio("Workspace", SECTIONS)
-monitor_mode = st.sidebar.radio("Monitoring evidence", ("Current monitoring", FROZEN))
-st.sidebar.caption("Frozen research replays reviewed evidence. Current monitoring checks evidence against today's date.")
+section = navigation("mainnav", SECTIONS)
+research_view = navigation("researchnav", ("Apple valuation", "Reverse stress")) if section == "Research" else None
+monitor_mode = st.session_state.setdefault("selected_evidence", FROZEN)
+if section in ("Overview", "Intelligence") or research_view == "Reverse stress":
+    monitor_mode = st.selectbox("Evidence mode", (FROZEN, "Current monitoring"),
+                                index=(FROZEN, "Current monitoring").index(monitor_mode), key="monitor_mode",
+                                width=245, help="Current monitoring checks holdings against today's date.")
+    st.session_state.selected_evidence = monitor_mode
+for key in list(st.session_state):
+    if key.startswith("lab_"):
+        st.session_state[key] = st.session_state[key]
 try:
     inputs = notebook_inputs()
     evidence = reviewed_snapshot("apple_baseline.json")
     baseline, checks = apple_baseline(inputs, evidence)
     inputs.assumptions.update(st.session_state.get("operating_values", {}))
-    if section in SECTIONS[:3]:
+    if section in ("Overview", "Intelligence") or research_view == "Reverse stress":
         history = reviewed_snapshot("visible-output.json")
         holdings = reviewed_snapshot("holdings.json")
-        cases = baseline if monitor_mode == FROZEN else valuation_cases(inputs)
+        model = notebook_inputs() if monitor_mode == FROZEN else inputs
+        cases = baseline if monitor_mode == FROZEN else valuation_cases(model)
         validate_current_cases(cases)
         _, cutoff = evidence_dates(monitor_mode)
-        if section == SECTIONS[2]:
+        if section == "Intelligence":
             intelligence(monitor_mode, cases, history, holdings)
         else:
             review = selected_review(cutoff, monitor_mode)
-            if section == SECTIONS[0]:
-                command_center(monitor_mode, cases, history, holdings, review)
+            if section == "Overview":
+                command_center(monitor_mode, model, cases, history, holdings, review)
             else:
                 risk_lab(monitor_mode, inputs, history, holdings, review, validate_current_cases)
-    elif section == SECTIONS[3]:
+    elif research_view == "Apple valuation":
         corporate(inputs, baseline, checks)
-    elif section == SECTIONS[4]:
-        st.header("Portfolio Analysis")
-        mode = st.radio("Evidence mode", ["Saved historical results", "Synthetic optimizer demo"], horizontal=True)
+    elif section == "Portfolio":
+        st.title("Portfolio performance")
+        mode = st.selectbox("Portfolio dataset", ["Saved historical results", "Synthetic optimizer demo"], width=325)
         if mode == "Saved historical results":
             history = reviewed_snapshot("visible-output.json")
             st.caption("Historical evidence · cutoff September 30, 2026 · benchmark 60% SPY / 40% BND")
-            st.caption("Long-only mandate · 5% estimated annual net return target · 5% minimum BIL · "
-                       "10 bp trading cost setting · benchmark volatility cap · no allocation on infeasibility.")
+            with st.expander("Mandate constraints"):
+                st.caption("Long-only mandate · 5% estimated annual net return target · 5% minimum BIL · "
+                           "10 bp trading cost setting · benchmark volatility cap · no allocation on infeasibility.")
             portfolio_results(history)
             locked = reviewed_snapshot("locked-reserve-90-output.json")
             with st.expander("Prior Project 2 infeasibility evidence"):
