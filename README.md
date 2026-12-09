@@ -6,11 +6,11 @@
 
 AEGIS connects Apple valuation research to ETF portfolio exposure and committee review. Elijah Riley recommends continuing the 12-month, $100,000 simulated pilot with zero real capital and approving AEGIS for human-supervised decision support. [Decision memo](docs/decision-memo.md)
 
-The application code is frozen at `f5029745e25a47fb7fc7ce7b9c2b504b262ed243`. The submission branch adds written deliverables and evidence. [Submission manifest](docs/submission-manifest.md) · [Validation and AI use](docs/validation-and-ai-use.md)
+The application code is frozen at `f5029745e25a47fb7fc7ce7b9c2b504b262ed243`. Public `main` includes the written deliverables and evidence. [Submission manifest](docs/submission-manifest.md) · [Validation and AI use](docs/validation-and-ai-use.md)
 
 ## Reproduce
 
-Verified with Python 3.9.6 and the pinned direct dependencies. Check out the [submission branch](https://github.com/eliriley0-collab/Capstone-MGMT-439/tree/aegis-investment-intelligence), then run from the cloned repository root:
+Verified with Python 3.9.6 and the pinned direct dependencies. Clone the [public repository](https://github.com/eliriley0-collab/Capstone-MGMT-439), then run from its root:
 
 ```sh
 python3 -m venv .venv
