@@ -65,7 +65,7 @@ class CommitteeChecks(TestCase):
         app.button(key="mainnav:Research").click().run()
         app.button(key="researchnav:Reverse stress").click().run()
         self.assertFalse(app.error or app.exception)
-        self.assertEqual(app.metric[0].value, "$108.94702703")
+        self.assertEqual(app.metric[0].value, "$108.95")
         self.assertEqual(app.metric[1].value, "$21.44")
         app.slider[0].set_value(35.0).run()
         self.assertEqual(app.metric[4].value, "$124.38")

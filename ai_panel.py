@@ -57,7 +57,6 @@ def review_panel(cutoff, mode):
     state["route"] = route
     if route == RECORDED:
         review = selected_review(cutoff, mode)
-        findings(review["approved"], cutoff, "Approved with qualifications")
         st.caption(f"Student review · {review['reviewer']} · {review['reviewed_at']}")
         st.write(review["rationale"])
         with st.expander("Original Purdue response and exact prompt"):
@@ -145,8 +144,8 @@ def review_panel(cutoff, mode):
                 except ValueError as exc:
                     st.error(str(exc))
         review = item.get("review")
-        findings(review["approved"] if review and review["approved"] else draft, cutoff,
-                 review["disposition"].capitalize() if review else "Awaiting human approval")
+        if not review or not review["approved"]:
+            findings(draft, cutoff, review["disposition"].capitalize() if review else "Awaiting human approval")
         if review:
             st.write(f"Review recorded: **{review['disposition']}** · {review['reviewer']}")
             if review["approved"]:

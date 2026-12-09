@@ -8,7 +8,8 @@ import streamlit as st
 
 from aegis_report import committee_report
 from aegis_risk import reverse_stress, scenario_reports
-from ai_panel import RISKS, review_panel
+from ai_evidence import evidence_at
+from ai_panel import DRIVERS, RISKS, review_panel
 from ai_review import scenario_selection
 from apple import valuation_cases
 from apple_inputs import notebook_inputs
@@ -37,7 +38,7 @@ def brand():
 .aegis-name {font-size:1.35rem;font-weight:750;letter-spacing:.13em;color:#212428;}
 .aegis-sub {font-size:.78rem;color:#5b6063;}
 [data-testid="stMetric"] {background:#fff;border:1px solid #e1e3df;border-radius:1rem;padding:1rem 1.12rem;}
-[data-testid="stMetricValue"] {font-size:clamp(1.1rem, 2.6vw, 1.85rem);letter-spacing:-.045em;}
+[data-testid="stMetricValue"] {font-size:clamp(1.1rem, 2.6vw, 1.85rem);letter-spacing:-.035em;font-variant-numeric:tabular-nums;}
 [data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {white-space:normal;overflow-wrap:anywhere;}
 [data-testid="stVerticalBlockBorderWrapper"], .st-key-risk_summary, .st-key-valuation_summary,
 [class*="st-key-insight_"] {background:#fff;border-radius:1rem;}
@@ -47,8 +48,14 @@ html [class~="st-key-mainnav"] [data-testid="stHorizontalBlock"] {gap:.35rem;}
 html [class~="st-key-mainnav"] button {min-height:2.35rem;padding:.3rem .42rem;}
 html [class~="st-key-mainnav"] button[kind="secondary"] {background:transparent;border-color:transparent;}
 html [class~="st-key-mainnav"] button[kind="primary"] {background:#e7eae7;color:#212428;border-color:transparent;}
-.budget-track {height:.55rem;border-radius:1rem;background:#edece8;overflow:hidden;margin:.45rem 0 .6rem;}
-.budget-track span {height:100%;display:block;border-radius:inherit;}
+.budget-track {height:.65rem;border-radius:.35rem;background:#edece8;position:relative;margin:.7rem 0 .55rem;}
+.budget-track span {position:absolute;top:0;height:100%;}
+.budget-track .within {background:#658276;left:0;border-radius:.35rem 0 0 .35rem;}
+.budget-track .excess {background:#b46a37;border-radius:0 .35rem .35rem 0;}
+.budget-track .limit {top:-.2rem;height:1.05rem;width:2px;background:#292d30;transform:translateX(-50%);}
+.budget-legend {display:flex;justify-content:space-between;gap:.3rem .9rem;flex-wrap:wrap;
+    color:#565d60;font-size:.85rem;font-variant-numeric:tabular-nums;}
+.budget-legend .over {color:#8c4b26;font-weight:650;}
 @media (max-width: 640px) {
     [data-testid="stMainBlockContainer"] {padding-top:3.6rem;}
     html [class~="st-key-mainnav"] [data-testid="stHorizontalBlock"] {display:flex;flex-wrap:wrap;}
@@ -80,9 +87,9 @@ def valuation_range(cases):
     chart = alt.Chart(frame).encode(
         x=alt.X("Value:Q", title="USD per Apple share",
                 scale=alt.Scale(domain=[max(0, low - padding), high + padding], nice=False, zero=False),
-                axis=alt.Axis(format="$,.0f", grid=False, tickCount=5)),
+                axis=alt.Axis(format="$,.2f", grid=False, tickCount=5)),
         y=alt.value(34),
-        tooltip=["Case", alt.Tooltip("Value:Q", format="$.2f")],
+        tooltip=["Case", alt.Tooltip("Value:Q", format="$,.2f")],
     )
     st.altair_chart((chart.mark_line(color="#aab3b7", strokeWidth=2) +
                      chart.mark_circle(color="#344f62", size=100)).properties(height=72).configure_view(stroke=None),
@@ -93,13 +100,60 @@ def valuation_range(cases):
 
 
 def budget_bar(budget, limit):
-    used = budget.utilization
-    color = "#a66132" if used >= 1 else "#57796c"
-    st.markdown(f'<div class="budget-track" role="progressbar" aria-label="Absolute loss budget" '
-                f'aria-valuemin="0" aria-valuemax="100" aria-valuenow="{min(100, used * 100):.1f}" '
-                f'aria-valuetext="{used:.1%} used"><span style="width:{min(100, used * 100):.2f}%;'
-                f'background:{color}"></span></div>', unsafe_allow_html=True)
-    st.caption(f"Modeled loss {budget.loss_usd:,.2f} USD · Threshold {limit:,.2f} USD")
+    scale = max(limit * 1.15, budget.loss_usd * 1.03)
+    threshold = 100 * limit / scale
+    within = 100 * min(budget.loss_usd, limit) / scale
+    excess = max(0, budget.loss_usd - limit)
+    status = f"${excess:,.2f} over limit" if excess else f"${budget.remaining_usd:,.2f} remaining"
+    status_class = "over" if excess else ""
+    st.markdown(
+        f'<div class="budget-track" role="img" aria-label="Modeled loss ${budget.loss_usd:,.2f}. '
+        f'Loss limit ${limit:,.2f}. {status}.">'
+        f'<span class="within" style="width:{within:.4f}%"></span>'
+        f'<span class="excess" style="left:{threshold:.4f}%;width:{100 * excess / scale:.4f}%"></span>'
+        f'<span class="limit" style="left:{threshold:.4f}%" title="Loss limit ${limit:,.2f}"></span></div>'
+        f'<div class="budget-legend"><span>${budget.loss_usd:,.2f} modeled loss</span>'
+        f'<span>${limit:,.2f} limit</span><span class="{status_class}">{status}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def insight_cards(review, cutoff, cases, reports):
+    if not review or not review["approved"]:
+        approval_status(review)
+        return
+    st.caption(f"Human review · {review['disposition']} · {review['reviewer']}")
+    st.caption("Purdue GenAI interpreted the filings. AEGIS calculated the hypothetical effects using its financial models.")
+    findings = review["approved"]["risks"]
+    sources = evidence_at(cutoff)
+    required = scenario_selection(review)
+    for column, finding in zip(st.columns(len(findings)), findings):
+        name = finding["scenario_id"]
+        source = sources[finding["source_id"]]
+        price = cases[name]["per_share"]
+        delta = price - cases["base"]["per_share"]
+        with column, st.container(border=True, key=f"insight_{finding['risk_id']}"):
+            st.markdown(f"**{RISKS[finding['risk_id']]}**")
+            st.caption("Affected drivers · " + ", ".join(DRIVERS[key] for key in finding["affected_drivers"]))
+            st.markdown(f"**Modeled Apple value** · {price:,.2f} USD/share ({delta:+,.2f} vs. Base)")
+            if name in reports:
+                pilot = reports[name]["portfolio"]["stress_usd"]
+                st.markdown(f"**Modeled pilot gain/loss** · {pilot:+,.2f} USD")
+                hits = reasons(reports, (name,), DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP)
+                action = ("Flag for committee review" if hits else "Keep checking against the loss limits")
+            else:
+                st.markdown("**Modeled pilot gain/loss** · Withheld")
+                action = "Refresh and review holdings before evaluating the loss limits"
+            if name in required:
+                status = "added after review" if name not in scenario_selection(None) else "already required"
+                st.write(f"**Monitoring action** · {action}. {LABELS[name]} is {status}.")
+            with st.expander("Filing evidence and model limits"):
+                st.markdown(f"**Verified filing excerpt** · {source['filed']} · [{source['section']}]({source['url']})")
+                st.write(finding["evidence_quote"])
+                st.write(f"**AI interpretation** · {finding['mechanism']}")
+                st.caption(finding["uncertainty"])
+                st.caption("The model compares the full scenario with Base. Other assumptions may contribute to the difference.")
+                st.caption(f"Reviewed {review['reviewed_at']} · {review['reviewer']}.")
 
 
 def download_decision(mode, model, cases, history, holdings, review, reports, required, triggers,
@@ -169,7 +223,7 @@ def approval_status(review):
 
 def command_center(mode, model, cases, history, holdings, review):
     st.title("Portfolio overview")
-    as_of, _ = evidence_dates(mode)
+    as_of, cutoff = evidence_dates(mode)
     st.caption(f"{mode} · {as_of:%B %d, %Y} · Paper pilot")
     required = scenario_selection(review)
     loss, relative = DRAFT_LOSS_LIMIT_PCT, DRAFT_RELATIVE_LIMIT_PP
@@ -185,7 +239,7 @@ def command_center(mode, model, cases, history, holdings, review):
     worst = min(required, key=lambda name: reports[name]["portfolio"]["stress_usd"]) if reports else "downside"
     budget = reverse_stress(reports[worst], loss) if reports else None
     headline = st.columns(4)
-    headline[0].metric("Simulated portfolio", f"${INITIAL_VALUE:,.0f}")
+    headline[0].metric("Simulated portfolio", f"${INITIAL_VALUE:,.2f}")
     headline[0].caption("Paper pilot capital")
     headline[1].metric("Committee review", "Withheld" if blocked else outcome(triggers))
     headline[2].metric("Apple exposure", f"{downside['portfolio']['aapl_weight']:.3%}" if downside else "Withheld")
@@ -201,30 +255,22 @@ def command_center(mode, model, cases, history, holdings, review):
 
     risk, valuation = st.columns(2)
     with risk, st.container(border=True, key="risk_summary"):
-        st.subheader("Absolute loss budget")
+        st.subheader("Loss budget")
         if budget:
             st.markdown(f"**{budget.utilization:.1%}** utilized")
             budget_bar(budget, INITIAL_VALUE * loss / 100)
-            critical = "Unreachable" if budget.breach_price is None else f"${budget.breach_price:,.8f}"
-            st.write(f"**{critical}** · Apple valuation trigger per share")
+            critical = "Unreachable" if budget.breach_price is None else f"${budget.breach_price:,.2f}"
+            st.write(f"**{critical}** · Apple share price that triggers review")
         else:
             st.write("Awaiting reviewed holdings.")
             st.caption(f"Policy threshold ${INITIAL_VALUE * loss / 100:,.2f} · {loss:.2f}% of simulated capital")
     with valuation, st.container(border=True, key="valuation_summary"):
         st.subheader("Apple valuation range")
-        st.caption("September 2026 research inputs · modeled DCF")
+        st.caption("September 2026 research inputs · modeled values")
         valuation_range(cases)
 
     st.subheader("Risk insights")
-    if review and review["approved"]:
-        st.caption(f"Human review · {review['disposition']} · {review['reviewer']}")
-        findings = review["approved"]["risks"]
-        for column, finding in zip(st.columns(len(findings)), findings):
-            with column, st.container(border=True, key=f"insight_{finding['risk_id']}"):
-                st.write(f"**{RISKS[finding['risk_id']]}**")
-                st.caption(finding["mechanism"])
-    else:
-        approval_status(review)
+    insight_cards(review, cutoff, cases, reports)
     with st.expander("Evidence and method"):
         evidence_status(mode, holdings)
         allocation_caption(history)
@@ -276,13 +322,14 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
     budget = reverse_stress(row, loss)
     limit = row["capital_usd"] * loss / 100
     cards = st.columns(3)
-    cards[0].metric("Apple absolute-loss trigger", "Unreachable" if budget.breach_price is None
-                    else f"${budget.breach_price:,.8f}")
+    cards[0].metric("Apple price that triggers review", "Unreachable" if budget.breach_price is None
+                    else f"${budget.breach_price:,.2f}")
     cards[0].caption("Triggers at or below this valuation · USD per share")
-    cards[1].metric("Remaining risk capacity", f"${budget.remaining_usd:,.2f}")
+    cards[1].metric("Loss budget remaining", f"${budget.remaining_usd:,.2f}")
     cards[1].caption(f"Against ${limit:,.2f} absolute budget · negative means over budget")
-    cards[2].metric("Absolute budget utilization", f"{budget.utilization:.1%}")
+    cards[2].metric("Loss budget used", f"{budget.utilization:.1%}")
     cards[2].caption(f"{LABELS[selected]} · {'required' if selected in required else 'exploratory'}")
+    budget_bar(budget, limit)
     with st.expander("Calculation and ETF exposure"):
         st.latex(r"V_{\mathrm{trigger}}=P_{\mathrm{reference}}\left(1-\frac{L}{w_{\mathrm{Apple}}}\right)")
         st.write("L is the absolute loss limit as a fraction of capital. The trigger is unreachable "
@@ -290,9 +337,9 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
         st.dataframe(pd.DataFrame([{"ETF": ticker, "Apple common stock": f"{weight:.2%}"}
                                   for ticker, weight in row["etf_aapl_weights"].items()]),
                      hide_index=True, width="stretch")
-    st.subheader("Risk transmission")
+    st.subheader("How the scenario affects the pilot")
     previous = before[selected]
-    st.caption("Products margin → Apple DCF → ETF look-through exposure × Apple repricing → Pilot P&L → Policy signal")
+    st.caption("Products margin → Apple valuation → ETF exposure → Pilot gain or loss → Committee review")
     flow = st.columns(5)
     old_year = before_cases[selected]["forecast"].iloc[0]
     new_year = cases[selected]["forecast"].iloc[0]
@@ -310,7 +357,7 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
                    delta_color="off")
     old_triggers = reasons(before, required, loss, relative)
     new_triggers = reasons(after, required, loss, relative)
-    flow[4].metric("Policy signal", outcome(new_triggers))
+    flow[4].metric("Committee review", outcome(new_triggers))
     st.caption("Downside and Upside retain their original segment overrides. Higher AI cost retains its R&D "
                "and capex overrides. The policy signal considers all required cases.")
     records = []
@@ -322,9 +369,19 @@ def risk_lab(mode, inputs, history, holdings, review, validate_cases):
                             "Relative P&L (pp)": 100 * (report["portfolio"]["stress_fraction"] -
                                                        report["benchmark"]["stress_fraction"])})
     frame = pd.DataFrame(records)
-    chart = frame[frame["Case"] == LABELS[selected]].set_index("View")[["Pilot P&L", "Benchmark P&L"]]
-    st.bar_chart(chart, x_label="Model view", y_label="Signed P&L (USD)", stack=False,
-                 color=["#247D7A", "#6782A7"])
+    series = ["Pilot P&L", "Benchmark P&L"]
+    comparison = frame.loc[frame["Case"] == LABELS[selected], ["View", *series]].melt(
+        id_vars="View", var_name="Portfolio", value_name="Gain or loss"
+    )
+    chart = alt.Chart(comparison).mark_bar().encode(
+        x=alt.X("View:N", title=None, sort=["Baseline", "Scenario"], axis=alt.Axis(labelAngle=0)),
+        xOffset=alt.XOffset("Portfolio:N", sort=series),
+        y=alt.Y("Gain or loss:Q", axis=alt.Axis(format="$,.2f", tickCount=5)),
+        color=alt.Color("Portfolio:N", scale=alt.Scale(domain=series, range=["#344f62", "#8a9996"]),
+                        legend=alt.Legend(orient="bottom", title=None)),
+        tooltip=["View:N", "Portfolio:N", alt.Tooltip("Gain or loss:Q", format="$,.2f")],
+    )
+    st.altair_chart(chart.properties(height=235), use_container_width=True)
     st.dataframe(frame, hide_index=True, width="stretch", column_config={
         "DCF / share": st.column_config.NumberColumn(format="dollar"),
         "Apple repricing": st.column_config.NumberColumn(format="percent"),
@@ -354,7 +411,6 @@ def intelligence(mode, cases, history, holdings):
     evidence_status(mode, holdings)
     as_of, cutoff = evidence_dates(mode)
     review = review_panel(cutoff, mode)
-    approval_status(review)
     before, after = scenario_selection(None), scenario_selection(review)
     st.subheader("Monitoring impact")
     st.write(f"Before approval **{required_labels(before)}** → With selected review **{required_labels(after)}**")
@@ -366,8 +422,10 @@ def intelligence(mode, cases, history, holdings):
     try:
         reports = scenario_reports(cases, REFERENCE_PRICE, history, holdings, as_of)
     except ValueError as exc:
+        insight_cards(review, cutoff, cases, {})
         st.warning(f"Decision impact withheld. {exc}")
         return
+    insight_cards(review, cutoff, cases, reports)
     for name in extra:
         st.write(f"{LABELS[name]} · pilot P&L {reports[name]['portfolio']['stress_usd']:+,.2f} USD · "
                  f"benchmark P&L {reports[name]['benchmark']['stress_usd']:+,.2f} USD")

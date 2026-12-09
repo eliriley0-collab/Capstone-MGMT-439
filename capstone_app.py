@@ -1,6 +1,7 @@
 """Integrated investment committee foundation. Run with streamlit run capstone_app.py."""
 from math import isfinite
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -55,9 +56,19 @@ def scenario_model(inputs):
 def portfolio_results(result):
     metrics, growth = performance(result)
     if not metrics.empty:
-        growth.index = pd.to_datetime(growth.index)
-        st.line_chart(growth * INITIAL_VALUE, x_label="Date", y_label="Simulated value (USD)",
-                      color=["#293f50", "#798991", "#556e66", "#ad8f71"], height=300)
+        values = (growth * INITIAL_VALUE).rename_axis("Date").reset_index()
+        values["Date"] = pd.to_datetime(values["Date"])
+        values = values.melt(id_vars="Date", var_name="Strategy", value_name="Value")
+        chart = alt.Chart(values).mark_line(strokeWidth=2).encode(
+            x=alt.X("Date:T", axis=alt.Axis(tickCount=5)),
+            y=alt.Y("Value:Q", title="Simulated value", scale=alt.Scale(zero=False),
+                    axis=alt.Axis(format="$,.2f", tickCount=5)),
+            color=alt.Color("Strategy:N", scale=alt.Scale(range=["#293f50", "#798991", "#556e66", "#ad8f71"]),
+                            legend=alt.Legend(orient="bottom", title=None)),
+            tooltip=[alt.Tooltip("Date:T", format="%b %d, %Y"), "Strategy:N",
+                     alt.Tooltip("Value:Q", format="$,.2f")],
+        )
+        st.altair_chart(chart.properties(height=300), use_container_width=True)
         st.dataframe(metrics.apply(lambda column: column.map(pct)), width="stretch")
     else:
         st.info("No complete common performance period is available.")
@@ -109,11 +120,11 @@ def corporate(inputs, baseline, checks):
          "Terminal growth": pct(case["terminal_growth"])}
         for name, case in cases.items()
     ]), hide_index=True, width="stretch")
-    st.metric("Reverse DCF market-implied terminal growth", "No solution in model range" if implied is None else pct(implied))
+    st.metric("Long-term growth implied by the share price", "No solution in model range" if implied is None else pct(implied))
     st.caption("Reverse DCF holds the current explicit forecast and terminal ROIC fixed.")
-    st.subheader("WACC × terminal growth sensitivity")
+    st.subheader("How discount rates and long-term growth affect value")
     st.dataframe(grid.style.format("${:.2f}"), width="stretch")
-    st.caption("Rows are WACC. Columns are terminal growth.")
+    st.caption("Rows show the weighted average cost of capital (WACC). Columns show terminal growth.")
     peer = peer_valuation(*notebook_peer_inputs())
     st.caption(f"Qualified single-peer references: Meta EV/EBIT ${peer['ev_ebit_per_share']:.2f} "
                f"and P/E ${peer['pe_per_share']:.2f} per Apple share.")
@@ -128,7 +139,7 @@ def store_operating(key):
 
 def provenance(checks, evidence):
     st.title("Validation")
-    st.caption("Model checks, evidence provenance and reproducibility")
+    st.caption("Model checks, source records and how to reproduce results")
     cards = st.columns(3)
     cards[0].metric("Apple baseline checks", f"{sum(passed for _, passed in checks)}/{len(checks)}")
     cards[1].metric("Notebook evidence", "Verified")

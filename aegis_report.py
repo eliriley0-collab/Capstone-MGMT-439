@@ -29,7 +29,7 @@ def committee_report(*, mode, as_of, cutoff, model, cases, target, holdings, rev
         lines.append(f"- Stress outputs withheld: {blocked}")
     else:
         lines.extend(f"- Trigger: {trigger}" for trigger in triggers)
-        trigger_price = "Unreachable" if budget.breach_price is None else f"${budget.breach_price:,.8f}"
+        trigger_price = "Unreachable" if budget.breach_price is None else f"${budget.breach_price:,.2f}"
         exposure = reports[selected]["portfolio"]["aapl_weight"]
         lines.extend([
             f"- Selected Apple exposure: {exposure:.3%} ({INITIAL_VALUE * exposure:,.2f} USD)",

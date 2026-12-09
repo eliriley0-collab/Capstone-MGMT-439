@@ -1,6 +1,7 @@
 """Smoke-test the genuine Purdue replay against the preserved outcome evidence."""
 import json
 from unittest import TestCase, main
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -11,6 +12,17 @@ class RecordedReviewChecks(TestCase):
     def test_frozen_app_replays_the_recorded_review_and_outcome(self):
         comparison = json.loads((ROOT / "evidence/phase3a-outcome-comparison.json").read_text())
         app = AppTest.from_file(str(ROOT / "capstone_app.py")).run()
+        overview = " ".join(item.value for item in app.markdown)
+        for phrase in ("$250.00 limit", "$20.78 over limit", "Modeled Apple value", "119.35 USD/share",
+                       "Modeled pilot gain/loss", "-238.54 USD", "added after review",
+                       "Verified filing excerpt", "2026-07-31"):
+            self.assertIn(phrase, overview)
+        with patch("aegis_ui.scenario_reports", side_effect=ValueError("stale holdings")):
+            app.run()
+            blocked = " ".join(item.value for item in app.markdown)
+            self.assertIn("Modeled pilot gain/loss** · Withheld", blocked)
+            self.assertNotIn("-238.54 USD", blocked)
+        app.run()
         app.button(key="mainnav:Intelligence").click().run()
         self.assertFalse(app.error or app.exception)
         paragraphs = " ".join(item.value for item in app.markdown)
