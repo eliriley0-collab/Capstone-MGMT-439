@@ -1,0 +1,19 @@
+HTTP 200 https://docs.rcac.purdue.edu/services/genai/api/
+HTTP 200 https://docs.rcac.purdue.edu/services/genai/models/
+Unverified (URLError) https://example.invalid
+HTTP 200 https://finance.yahoo.com/quote/AAPL/history/
+HTTP 200 https://fund-docs.vanguard.com/F0928.pdf?Domicile=USA&product-type=ETF application/pdf
+HTTP 200 https://fund-docs.vanguard.com/F0969.pdf?Domicile=USA&product-type=ETF application/pdf
+HTTP 200 https://fund-docs.vanguard.com/FA0968_MX.pdf?product-type=ETF application/pdf
+HTTP 200 https://genai.rcac.purdue.edu/
+HTTP 200 https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md
+HTTP 404 https://github.com/eliriley0-collab/Capstone-MGMT-439/commit/2b64beff7c05c6cb73a8ba9d72dc43bbadc1c288
+HTTP 200 https://github.com/eliriley0-collab/Project-2-MGMT-439/commit/f6169faa95169eb6c4a192cc51b331c107ea732d
+HTTP 403 https://investor.apple.com/stock-price/default.aspx
+HTTP 200 https://raw.githubusercontent.com/CinderZhang/FIN43900-Fall2026/main/projects/capstone-integrated-financial-analysis-system.md
+HTTP 200 https://raw.githubusercontent.com/CinderZhang/FIN43900-Fall2026/main/projects/major-project-student-checklist.md
+HTTP 403 https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm
+HTTP 403 https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm
+HTTP 403 https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm
+HTTP 200 https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-bil.pdf application/pdf
+HTTP 200 https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-spy.pdf application/pdf

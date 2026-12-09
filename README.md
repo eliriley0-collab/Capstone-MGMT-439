@@ -1,14 +1,16 @@
 # AEGIS — Investment Intelligence | FIN/MGMT 439
 
-**AI use.** OpenAI Codex extracted and tested baseline calculations and implemented the stress handoff and AEGIS interface. Purdue GenAI Studio interpreted Apple disclosures for human review.
+**AI use.** OpenAI Codex assisted with development, validation, experiment preparation, post-run interpretation and documentation. ChatGPT assisted with the presentation of evidence and review options. Purdue GenAI Studio interpreted Apple disclosures for human review.
 
 **Ownership and purpose.** This is Elijah Riley's educational committee project. The final analysis and decision are his. This material is for education and does not constitute investment advice.
 
-This workspace gives an investment committee a reproducible Apple valuation baseline and a preliminary common-equity stress monitor for the ETF paper-trading pilot. Project 1's saved action was WATCH / DEFER. Project 2 proposed a 12-month, $100,000 simulated pilot with zero real capital. The integrated app measures exposure and illustrates proposed committee escalation thresholds. System approval remains pending.
+AEGIS connects Apple valuation research to ETF portfolio exposure and committee review. Elijah Riley recommends continuing the 12-month, $100,000 simulated pilot with zero real capital and approving AEGIS for human-supervised decision support. [Decision memo](docs/decision-memo.md)
+
+The application code is frozen at `f5029745e25a47fb7fc7ce7b9c2b504b262ed243`. The submission branch adds written deliverables and evidence. [Submission manifest](docs/submission-manifest.md) · [Validation and AI use](docs/validation-and-ai-use.md)
 
 ## Reproduce
 
-Verified with Python 3.9.6 and the pinned Project 2 dependencies. From the workspace root:
+Verified with Python 3.9.6 and the pinned direct dependencies. Check out the [submission branch](https://github.com/eliriley0-collab/Capstone-MGMT-439/tree/aegis-investment-intelligence), then run from the cloned repository root:
 
 ```sh
 python3 -m venv .venv
@@ -25,7 +27,7 @@ python reproduce_stress.py
 streamlit run capstone_app.py
 ```
 
-The public checks and stress example require no vendor price files or credentials. `verify.py` transparently skips the exact historical class in a clean workspace without the authorized snapshot. The retained Project 2 dashboard starts with `streamlit run app.py`. Its existing saved-output and synthetic-demo paths are preserved. The integrated application entry point is `capstone_app.py`. `committee.py` loads reviewed snapshots, checks their integrity and applies draft escalation thresholds. The original `app.py` remains a separate Project 2 entry point.
+Open the local Streamlit URL and choose **Frozen research**. The Overview should show $100,000.00 simulated capital, 0.370% Apple exposure and a $270.78 Downside loss, with escalation under the $250.00 limit. **Current monitoring** withholds portfolio stress when holdings are stale. Public checks and the saved research replay require no vendor files or credentials. `verify.py` transparently skips the exact historical class in a clean workspace without the authorized snapshot. The retained Project 2 dashboard starts with `streamlit run app.py`. Its existing saved-output and synthetic-demo paths are preserved. The integrated application entry point is `capstone_app.py`. `committee.py` loads reviewed snapshots, checks their integrity and applies draft escalation thresholds. The original `app.py` remains a separate Project 2 entry point.
 
 ## AEGIS workspace
 
@@ -36,7 +38,7 @@ The public checks and stress example require no vendor price files or credential
 ## Sources and modules
 
 - `apple_inputs.py` supplies opening balances, operating drivers, capital-cost inputs, and peer inputs from the local October 19 executed notebook. `apple.py` accepts those inputs explicitly and computes the forecast, DCF, scenarios, sensitivity, reverse DCF, and peer cross-check. Amounts are USD millions except per-share amounts. `apple_baseline.json` records the source notebook SHA-256 and comparison targets extracted from its saved output.
-- `engine.py`, `app.py`, the verification and reproduction scripts, requirements, and the two executed output JSONs are byte-identical to [Project 2 commit f6169fa](https://github.com/eliriley0-collab/Project-2-MGMT-439/commit/f6169faa95169eb6c4a192cc51b331c107ea732d). The copied files exclude all restricted vendor history. The original engine retains the five ETFs, 5% net return target, 5% BIL floor, 10 bps cost setting, benchmark-relative volatility cap, issuer/liquidity checks, 60% SPY / 40% BND benchmark, and stop on infeasibility.
+- `engine.py`, `app.py`, `verify.py`, `verify_published.py`, `reproduce.py`, requirements, and the two Project 2 output JSONs are byte-identical to [Project 2 commit f6169fa](https://github.com/eliriley0-collab/Project-2-MGMT-439/commit/f6169faa95169eb6c4a192cc51b331c107ea732d). The copied files exclude all restricted vendor history. The original engine retains the five ETFs, 5% net return target, 5% BIL floor, 10 bps cost setting, benchmark-relative volatility cap, issuer/liquidity checks, 60% SPY / 40% BND benchmark, and stop on infeasibility.
 - `stress.py` converts each Apple scenario into a signed price shock using the September 24 reference price of $335.92 and calculates look-through exposure using `holdings.json`. The example carries the last saved optimizer target (5% VOO / 95% BIL, October 31, 2025) forward as a hypothetical allocation on November 26, 2026. It does not use the September 2026 valuation or holdings in either historical rebalance.
 - `evidence/` contains the observed command outputs and the reproducible stress illustration.
 
@@ -50,14 +52,14 @@ Issuer factsheets give September 30 weights of 7.4% for VOO and 7.37% for SPY. T
 
 All 54 original check labels and outcomes were reproduced. Five are checks against externally anchored filing totals (some overlap), eight exercise scenario ordering, directional behavior or terminal-input rejection, and 41 are model-internal accounting, bridge or baseline-condition assertions. The filing anchors are hard-coded in the original checks. The six separately extracted saved-output targets provide regression evidence. Separate source checks corroborate the historical close. The share proxy, capital-cost inputs and Meta data retain their provenance limits. The terminal value, opening-period mismatch and simplified cash flow treatment remain material to interpretation.
 
-`verify_published.py` passed all three published checks. The authorized local Project 2 environment passed all six tests, and default `reproduce.py` output matched the saved JSON byte for byte. The clean workspace passed both public UI tests and skipped the exact-history class. The API handoff has five additional checks, including an arithmetic known answer and rejection of look-ahead, stale, and missing inputs.
+`verify_published.py` passed all three published checks. A separate authorized local replay at the frozen AEGIS commit passed all six ETF tests and matched the saved JSON byte for byte. The clean workspace passed all seven verification scripts with the exact-history class skipped. [Clean regressions](evidence/final-validation/clean-regressions.txt) · [Authorized replay](evidence/final-validation/authorized-etf-replay.txt) The API handoff has five additional checks, including an arithmetic known answer and rejection of look-ahead, stale, and missing inputs.
 
 
 ## Draft escalation and data controls
 
-The demo triggers committee review if any required scenario projects either a portfolio loss of **0.25% or more** of simulated capital or portfolio underperformance versus the benchmark of **0.10 percentage points or more**. Elijah Riley approved these defaults as experimental policy assumptions. Edits in the app are exploratory. At the defaults, the downside scenario breaches the absolute limit at about 0.27%, while the relative limit does not trigger. No outcome authorizes trading. The original Locked Changed-Input run and the AEGIS scenario lab serve separate purposes. See the [submission audit](docs/validation-and-ai-use.md#capstone-submission-audit).
+The demo triggers committee review if any required scenario projects either a portfolio loss of **0.25% or more** of simulated capital or portfolio underperformance versus the benchmark of **0.10 percentage points or more**. Elijah Riley approved these defaults as experimental policy assumptions. Edits in the app are exploratory. At the defaults, the downside scenario breaches the absolute limit at about 0.27%, while the relative limit does not trigger. No outcome authorizes trading. The original Locked Changed-Input run and the AEGIS scenario lab serve separate purposes. See the [locked comparison](docs/locked-comparison.md) and [submission audit](docs/submission-readiness.md).
 
-The app validates the frozen historical output and holdings files against reviewed hashes. It checks the reference price, historical target compliance, current DCF values, and the availability and freshness of the holdings. The supported September 30 equity snapshot is at most 60 calendar days old through November 29, 2026. The date picker allows replay as of the documented review date of November 26, clearly separate from an assessment of current holdings. Refresh and review the holdings evidence before extending use beyond that window. The source factsheets can roll to future periods at the same URLs. The app bundles the reviewed values and links, rather than downloading updated values on launch.
+The app validates the frozen historical output and holdings files against reviewed hashes. It checks the reference price, historical target compliance, current DCF values, and the availability and freshness of the holdings. The supported September 30 equity snapshot is at most 60 calendar days old through November 29, 2026. The **Evidence mode** selector switches between the November 26 frozen replay and current-date checks. Refresh and review the holdings evidence before extending use beyond that window. The source factsheets can roll to future periods at the same URLs. The app bundles the reviewed values and links, rather than downloading updated values on launch.
 
 
 ## Purdue GenAI Studio disclosure review
@@ -88,4 +90,4 @@ The machine gate validates JSON shape, source and exact evidence anchor, filing 
 
 The thresholds remain provisional. They apply to one isolated Apple equity shock and a hypothetical target, with no claim about optimal risk tolerance, empirical calibration, probability, portfolio-wide losses or trading authority. Phase 2B test fixtures are synthetic and stay in the test suite. Phase 2C captured a [genuine Purdue response](evidence/purdue-live-frozen-20261126T183448Z.json) that passed automated validation. Elijah Riley selected approval with qualifications for both interpretations. In **Frozen research**, **Recorded qualified approval** replays the saved review by default; the original response is preserved. See [validation and AI use](docs/validation-and-ai-use.md).
 
-See [the locked-test procedure](docs/locked-handoff-procedure.md) and [blank prediction template](docs/locked-prediction-template.md).
+The original experiment is documented in the [locked comparison](docs/locked-comparison.md), [prediction commit](https://github.com/eliriley0-collab/Capstone-MGMT-439/commit/2b64beff7c05c6cb73a8ba9d72dc43bbadc1c288), and [preserved execution output](evidence/locked-handoff-run.json). The historical [procedure](docs/locked-handoff-procedure.md) documents how the experiment was set up.

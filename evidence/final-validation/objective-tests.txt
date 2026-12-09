@@ -1,0 +1,15 @@
+2026-12-08 19:07:12.733 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Archive before base           DCF 128.40878666 pilot -228.56379178 benchmark -2731.64618181
+Archive before downside       DCF 90.08033567 pilot -270.78076864 benchmark -3236.19610517
+Archive before higher_ai_cost DCF 119.35284444 pilot -238.53848403 benchmark -2850.85723351
+Archive after  base           DCF 124.37625831 pilot -233.00543113 benchmark -2784.72977420
+Archive after  downside       DCF 90.08033567 pilot -270.78076864 benchmark -3236.19610517
+Archive after  higher_ai_cost DCF 115.32031609 pilot -242.98012338 benchmark -2903.94082591
+PASS locked artifact identity, Git ancestry, independent arithmetic, and thresholds. No rerun.
+PASS cross-component conflict: saved target passed historical mandate; downside loses $270.78 yet beats benchmark by 2.965 pp. Absolute limit governs.
+PASS shared-input guards: cutoff, last valid day, first stale day with zero exposure, and nonfinite DCF.
+PASS budget round trip, zero exposure, and two concurrent limit breaches in the hypothetical mix.
+PASS genuine approved response expands required monitoring at frozen defaults; absolute downside still governs.
+PASS separate AI counterfactual at 20% margin, 6% VOO and 0.33% limit (exploratory). base -324.02 USD, downside -324.94 USD, higher_ai_cost -335.99 USD
+Only the human-approved scenario set changes between these policy evaluations.
+PASS all five credential-free app pages; stale Current monitoring withholds all three decision metrics.

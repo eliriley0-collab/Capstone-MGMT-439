@@ -1,0 +1,18 @@
+2026-12-08 | Read-only browser and authenticated GitHub checks
+Brightspace assignment: https://purdue.brightspace.com/d2l/le/content/1636012/viewContent/22157038/View
+Assignment displayed Dec 10 at 11:59 PM and no submissions.
+Brightspace Capstone Analytic Rubric (400): problem definition 60, data integrity 60,
+financial soundness 80, technical execution 60, validation 100, communication 40.
+Clean Chrome run on localhost:8508 rendered Overview with $100,000.00 simulated
+capital, 0.370% Apple exposure, $270.78 Downside loss, $250.00 limit, $20.78 excess,
+$108.95 reverse trigger, and Escalate. Server started from a clean detached checkout
+with no vendor folder, local .env, or GENAI_API_KEY.
+Authenticated GitHub verified the prediction commit 2b64beff7c05c6cb73a8ba9d72dc43bbadc1c288
+and Project 2 source commit f6169faa95169eb6c4a192cc51b331c107ea732d.
+Authenticated GitHub did not find f5029745e25a47fb7fc7ce7b9c2b504b262ed243 (HTTP 422).
+No original GitHub push timestamp or instructional-team access was verified.
+The browser source reader opened the three SEC filings and Apple stock-price page after the
+terminal HTTP checks returned 403. Apple Q3 10-Q MD&A confirmed both cited anchors at the
+component environment and research-and-development sections. FY2026 10-K Item 7 confirmed
+the research-and-development anchor. Filing language supports historical drivers and risk,
+not the scenarios' forward spending amounts or valuations.

@@ -1,0 +1,28 @@
+Reachable Git audit: 5 commits, 69 unique blobs
+Credential-pattern locations: []
+Restricted-data or secret-file path candidates: []
+Ignore rules: ['.env', 'data/vendor.csv', '.streamlit/secrets.toml']
+visible-output.json: result fields ['committee_decision', 'decisions', 'market_data_through', 'path', 'settings', 'snapshot_sha256']
+locked-reserve-90-output.json: result fields ['committee_decision', 'decisions', 'executed_at_utc', 'market_data_through', 'path', 'prediction_commit', 'prediction_commit_display_time', 'settings', 'snapshot_sha256']
+Local link present: README.md -> docs/validation-and-ai-use.md#capstone-submission-audit
+Local link present: README.md -> evidence/purdue-live-frozen-20261126T183448Z.json
+Local link present: README.md -> docs/validation-and-ai-use.md
+Local link present: README.md -> docs/locked-handoff-procedure.md
+Local link present: README.md -> docs/locked-prediction-template.md
+Local link present: docs/locked-handoff-procedure.md -> ../apple_inputs.py
+Local link present: docs/locked-handoff-procedure.md -> locked-prediction-template.md
+Local link present: docs/validation-and-ai-use.md -> ../ai_evidence.py
+Local link present: docs/validation-and-ai-use.md -> ../ai_review.py
+Local link present: docs/validation-and-ai-use.md -> ../README.md
+Local link present: docs/validation-and-ai-use.md -> ../evidence/ai-checks.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/apple-checks.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/etf-published-checks.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/etf-clean-tests.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/stress-checks.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/committee-checks.txt
+Local link present: docs/validation-and-ai-use.md -> ../evidence/purdue-live-frozen-20261126T183448Z.json
+Local link present: docs/validation-and-ai-use.md -> ../evidence/phase3a-qualified-review.json
+Local link present: docs/validation-and-ai-use.md -> ../evidence/phase3a-outcome-comparison.json
+Local link present: docs/validation-and-ai-use.md -> locked-handoff-procedure.md
+Local link present: docs/validation-and-ai-use.md -> locked-prediction.md
+Local link missing: docs/validation-and-ai-use.md -> ../evidence/locked-handoff-run.json

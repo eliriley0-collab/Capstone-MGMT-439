@@ -1,0 +1,17 @@
+f5029745e25a47fb7fc7ce7b9c2b504b262ed243
+Authorized local snapshot checksum matched: 872a190e01361c927c7e725df6f69fb8b20085e566c61a379f42592de8a97384
+test_demo_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-12-08 19:12:24.713 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_saved_dashboard_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-12-08 19:12:25.058 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_baseline_checks_and_nav (__main__.Verification) ... ok
+test_failure_and_stress_controls (__main__.Verification) ... 2026-12-08 19:12:25.168 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_known_answers (__main__.Verification) ... ok
+test_point_in_time (__main__.Verification) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.757s
+
+OK
+Exact historical default output matched the saved JSON byte for byte.

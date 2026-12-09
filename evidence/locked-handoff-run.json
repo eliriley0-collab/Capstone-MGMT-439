@@ -1,0 +1,184 @@
+{
+  "prediction_commit": "2b64beff7c05c6cb73a8ba9d72dc43bbadc1c288",
+  "input": "products_gross_margin",
+  "old_pct": 36.8,
+  "new_pct": 35.0,
+  "before": {
+    "scenarios": {
+      "base": {
+        "scenario": "base",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 128.4087866593187,
+        "apple_repricing_fraction": -0.6177399777943597,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.002285637917839131,
+          "stress_usd": -228.5637917839131
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.02731646181806659,
+          "stress_usd": -2731.6461818066587
+        }
+      },
+      "downside": {
+        "scenario": "downside",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 90.08033567387886,
+        "apple_repricing_fraction": -0.731839915236131,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.002707807686373685,
+          "stress_usd": -270.78076863736845
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.03236196105174172,
+          "stress_usd": -3236.1961051741714
+        }
+      },
+      "higher_ai_cost": {
+        "scenario": "higher_ai_cost",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 119.3528444409425,
+        "apple_repricing_fraction": -0.6446986054985041,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.0023853848403444654,
+          "stress_usd": -238.53848403444653
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.028508572335143853,
+          "stress_usd": -2850.8572335143854
+        }
+      }
+    },
+    "triggers": [
+      "downside: portfolio loss meets or exceeds the absolute limit."
+    ],
+    "committee_outcome": "Escalate to committee review"
+  },
+  "after": {
+    "scenarios": {
+      "base": {
+        "scenario": "base",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 124.37625831088295,
+        "apple_repricing_fraction": -0.6297444084577193,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.0023300543112935615,
+          "stress_usd": -233.00543112935614
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.027847297742000347,
+          "stress_usd": -2784.7297742000346
+        }
+      },
+      "downside": {
+        "scenario": "downside",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 90.08033567387886,
+        "apple_repricing_fraction": -0.731839915236131,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.002707807686373685,
+          "stress_usd": -270.78076863736845
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.03236196105174172,
+          "stress_usd": -3236.1961051741714
+        }
+      },
+      "higher_ai_cost": {
+        "scenario": "higher_ai_cost",
+        "monitoring_date": "2026-11-26",
+        "valuation_date": "2026-09-24",
+        "scenario_report_date": "2026-10-19",
+        "reference_price_usd": 335.92,
+        "scenario_value_usd": 115.32031609250679,
+        "apple_repricing_fraction": -0.6567030361618635,
+        "capital_usd": 100000,
+        "etf_aapl_weights": {
+          "VOO": 0.074,
+          "SPY": 0.0737,
+          "BND": 0,
+          "VB": 0,
+          "BIL": 0
+        },
+        "portfolio": {
+          "aapl_weight": 0.0037,
+          "stress_fraction": -0.0024298012337988953,
+          "stress_usd": -242.9801233798895
+        },
+        "benchmark": {
+          "aapl_weight": 0.04422,
+          "stress_fraction": -0.029039408259077606,
+          "stress_usd": -2903.9408259077604
+        }
+      }
+    },
+    "triggers": [
+      "downside: portfolio loss meets or exceeds the absolute limit."
+    ],
+    "committee_outcome": "Escalate to committee review"
+  }
+}

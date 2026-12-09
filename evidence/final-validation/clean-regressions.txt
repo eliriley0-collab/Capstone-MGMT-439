@@ -1,0 +1,143 @@
+f5029745e25a47fb7fc7ce7b9c2b504b262ed243
+Python 3.9.6
+Clean checkout: no .env or data directory
+No broken requirements found.
+
+$ python verify_apple.py
+PASS | 2027 Revenue Reconciliation
+PASS | 2027 Gross Profit Reconciliation
+PASS | 2027 EBIT Reconciliation
+PASS | 2027 FCFF Reconciliation
+PASS | 2027 Balance Sheet Reconciles
+PASS | 2028 Revenue Reconciliation
+PASS | 2028 Gross Profit Reconciliation
+PASS | 2028 EBIT Reconciliation
+PASS | 2028 FCFF Reconciliation
+PASS | 2028 Balance Sheet Reconciles
+PASS | 2029 Revenue Reconciliation
+PASS | 2029 Gross Profit Reconciliation
+PASS | 2029 EBIT Reconciliation
+PASS | 2029 FCFF Reconciliation
+PASS | 2029 Balance Sheet Reconciles
+PASS | 2030 Revenue Reconciliation
+PASS | 2030 Gross Profit Reconciliation
+PASS | 2030 EBIT Reconciliation
+PASS | 2030 FCFF Reconciliation
+PASS | 2030 Balance Sheet Reconciles
+PASS | 2031 Revenue Reconciliation
+PASS | 2031 Gross Profit Reconciliation
+PASS | 2031 EBIT Reconciliation
+PASS | 2031 FCFF Reconciliation
+PASS | 2031 Balance Sheet Reconciles
+PASS | WACC Exceeds Terminal Growth
+PASS | Downside Below Base
+PASS | Upside Above Base
+PASS | Base Below Market
+PASS | Positive Shares Outstanding
+PASS | Positive Terminal FCFF
+PASS | Enterprise-to-Equity Bridge
+PASS | FY2025 Products + Services = reported revenue ($416,161M)
+PASS | Q3 FY2026 opening total assets = reported $383,266M
+PASS | Q3 FY2026 opening total liabilities + equity = reported $383,266M
+PASS | Q3 FY2026 reported equity $107,520M
+PASS | FY2025 annual revenue agrees with SEC 10-K
+PASS | 2027 cash-flow change ties to cash balance
+PASS | 2027 assets equal liabilities plus equity
+PASS | 2028 cash-flow change ties to cash balance
+PASS | 2028 assets equal liabilities plus equity
+PASS | 2029 cash-flow change ties to cash balance
+PASS | 2029 assets equal liabilities plus equity
+PASS | 2030 cash-flow change ties to cash balance
+PASS | 2030 assets equal liabilities plus equity
+PASS | 2031 cash-flow change ties to cash balance
+PASS | 2031 assets equal liabilities plus equity
+PASS | Higher WACC lowers value
+PASS | Lower WACC raises value
+PASS | Higher terminal growth raises value
+PASS | Lower terminal growth lowers value
+PASS | Enterprise-to-equity-per-share bridge
+PASS | Reject terminal growth >= WACC
+PASS | Reject terminal growth >= terminal ROIC
+downside: reproduced 90.08, saved 90.08
+base: reproduced 128.41, saved 128.41
+upside: reproduced 151.04, saved 151.04
+higher_ai_cost: reproduced 119.35, saved 119.35
+wacc: reproduced 10.16%, saved 10.16%
+terminal_growth: reproduced 3.00%, saved 3.00%
+54/54 checks passed and all six saved results match.
+
+$ python verify_published.py
+Published calculation check (saved estimates and portfolio values; no market-data replay)
+PASS | Historical allocations | 2024-10-31 20% VOO / 80% BIL; 2025-10-31 5% VOO / 95% BIL; both baselines and benchmark weights matched
+PASS | Annualized return and realized volatility | Equal weight: 10.70% net, 8.33% volatility; Inverse volatility: 4.75% net, 1.05% volatility; Minimum volatility: 5.98% net, 1.91% volatility; 60/40 benchmark: 11.42% net, 8.24% volatility
+PASS | Locked 90% BIL scenario | 2024-10-31 infeasible; maximum eligible net return 4.300701%; next rebalance stopped
+
+$ python verify.py
+test_demo_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-12-08 19:06:50.568 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_saved_dashboard_without_vendor_inputs (__main__.PublicCheckoutVerification) ... 2026-12-08 19:06:51.222 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+skipped 'Exact historical checks require the authorized original snapshot.'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.739s
+
+OK (skipped=1)
+
+$ python verify_stress.py
+test_known_answer (__main__.StressChecks) ... ok
+test_refuses_holdings_before_source_observation (__main__.StressChecks) ... ok
+test_refuses_missing_constituent_weight (__main__.StressChecks) ... ok
+test_refuses_stale_holdings (__main__.StressChecks) ... ok
+test_refuses_use_at_historical_rebalance (__main__.StressChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+
+$ python verify_committee.py
+test_all_sections_and_synthetic_mode (__main__.CommitteeChecks) ... 2026-12-08 19:06:52.746 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_download_uses_selected_assumptions_and_excludes_stale_results (__main__.CommitteeChecks) ... 2026-12-08 19:06:53.206 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_missing_and_altered_snapshot (__main__.CommitteeChecks) ... ok
+test_rejects_wrong_reference_price_and_stale_holdings (__main__.CommitteeChecks) ... ok
+test_relative_policy_and_inclusive_limits (__main__.CommitteeChecks) ... ok
+test_reverse_trigger_matches_forward_monitor (__main__.CommitteeChecks) ... ok
+test_risk_lab_controls_and_stale_data_gate (__main__.CommitteeChecks) ... 2026-12-08 19:06:53.428 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_stress_uses_computed_values (__main__.CommitteeChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.897s
+
+OK
+
+$ python verify_ai.py
+test_correction_changes_required_scenario_and_escalation (__main__.AIReviewChecks) ... ok
+test_invalid_scenario (__main__.AIReviewChecks) ... ok
+test_malformed_and_unexpected_fields (__main__.AIReviewChecks) ... ok
+test_manual_human_correction_in_app (__main__.AIReviewChecks) ... 2026-12-08 19:06:54.071 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_missing_credentials (__main__.AIReviewChecks) ... ok
+test_mocked_api_failure (__main__.AIReviewChecks) ... ok
+test_mocked_structured_transport (__main__.AIReviewChecks) ... ok
+test_saved_capture_checks_prompt_and_requires_review (__main__.AIReviewChecks) ... ok
+test_unsupported_citations_and_drivers (__main__.AIReviewChecks) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.381s
+
+OK
+
+$ python verify_recorded_review.py
+test_frozen_app_replays_the_recorded_review_and_outcome (__main__.RecordedReviewChecks) ... 2026-12-08 19:06:55.307 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.316s
+
+OK
+
+Stress reproduction matched saved JSON byte for byte.
