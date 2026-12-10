@@ -1,0 +1,185 @@
+Video 2 | Technical walkthrough and validation
+Recording duration 12:27.81
+Transcript of the original recording. Timestamps are elapsed MM:SS.mmm.
+
+[00:00.102 - 00:03.969] All right, before I get started, uh, I wanna disclose that I used OpenAI
+[00:04.006 - 00:09.613] Codex and ChatGPT to assist with the development, validation, interpretation,
+[00:09.888 - 00:14.383] and documentation of this project, as well as prepare for these presentations.
+[00:14.975 - 00:18.450] I also integrated Purdue GenAI Studio into this application.
+[00:19.009 - 00:21.226] The analysis and final decisions are my own.
+[00:21.659 - 00:26.537] This project is for educational purposes and does not constitute investment advice.
+[00:26.674 - 00:26.973] All right.
+[00:27.194 - 00:32.503] So AEGIS is a Python-based financial analysis application that uses
+[00:32.503 - 00:35.222] Streamlit for its user interface.
+[00:35.468 - 00:39.716] The application integrates my corporate valuation model from
+[00:39.716 - 00:43.111] project one with my portfolio optimization model from project two.
+[00:43.509 - 00:47.204] One of my ob- objectives was to make the application accessible to someone
+[00:47.206 - 00:49.246] who wasn't involved in its development.
+[00:49.884 - 00:53.589] As you can see in the README, I've been pro- I've provided instructions for
+[00:53.589 - 00:57.330] installing the required dependencies, validating the financial models,
+[00:57.366 - 00:58.862] and launching the application
+[01:03.161 - 01:04.056] See here
+[01:18.711 - 01:25.485] So the main entry point for this application is capstone_app.py.
+[01:25.932 - 01:29.229] As you can see here, we're importing the different components that make
+[01:29.233 - 01:33.426] up AEGIS, including the corporate valuation model, portfolio engine,
+[01:33.453 - 01:35.020] and committee decision logic.
+[01:35.216 - 01:38.091] The frozen research mode can be accessed without requiring
+[01:38.092 - 01:41.845] my personal API credentials or restricted historical market data.
+[01:42.149 - 01:45.678] The first major component of AEGIS is the corporate valuation model.
+[01:46.021 - 01:48.937] Within apple_inputs.py,
+[01:48.991 - 01:53.311] we have the financial assumptions used to value Apple, including revenue,
+[01:53.981 - 01:57.215] revenue growth, gross margins, operating expenses, and terminal
+[01:57.217 - 01:59.341] growth, as you can see down here
+[02:01.444 - 02:05.337] One of the primary assumptions I focused on was Apple's prod- products
+[02:05.338 - 02:10.323] gross margin, which you can see here is originally set to 36.8%.
+[02:11.290 - 02:13.815] These assumptions are then pasted in apple.py,
+[02:13.835 - 02:18.720] which I'll pull up here, which develops the financial forecast
+[02:23.255 - 02:27.192] The model evaluates Apple's products and services businesses separately
+[02:27.192 - 02:31.083] because they have different growth rates and profitability characteristics.
+[02:31.423 - 02:35.765] As you can see around line fifty-eight, uh, the product's gross margin
+[02:35.765 - 02:39.585] directly affects our cost of goods sold and ultimately our gross profit.
+[02:39.891 - 02:44.379] This eventually flows into our calculation of free cash flow to the firm.
+[02:45.278 - 02:47.506] If we come down here to
+[02:50.596 - 02:51.346] This area.
+[02:52.466 - 02:56.721] Uh, if gross margins decrease, uh, Apple generates less
+[02:56.764 - 02:58.300] gross profit from its revenue.
+[02:58.711 - 03:02.988] All else equal, this negatively impacts its projected free cash flows.
+[03:04.670 - 03:07.763] We then discount those projected cash flows back to their present
+[03:07.763 - 03:14.733] value and calculate a terminal value, which you can see right over here
+[03:20.215 - 03:25.379] From there, we calculate the enterprise value, uh, adjust for financial assets
+[03:25.379 - 03:30.884] and debt, and divide equity value by diluted shares outstanding to determine
+[03:30.891 - 03:35.179] Apple's intrinsic value per share, which you can see right over here.
+[03:37.274 - 03:40.394] Under our original assumptions, Apple's base case valuation
+[03:40.404 - 03:44.183] is approximately $128.41
+[03:44.183 - 03:48.541] with a downside valuation of $90.08
+[03:48.602 - 03:52.299] and an upside valuation of $151.04
+[04:00.914 - 04:03.763] Then if we come over to engine.py,
+[04:04.283 - 04:08.684] um, the investment component originates from my second project where I developed
+[04:08.684 - 04:11.274] an ETF portfolio optimization model.
+[04:11.874 - 04:16.110] The original objective was to minimize portfolio volatility while targeting
+[04:16.361 - 04:20.767] a 5% annual net return and satisfying our other investment constraints.
+[04:22.402 - 04:23.690] If we come over here
+[04:26.568 - 04:31.167] Um, you can see here that the optimization engine evaluates different
+[04:31.167 - 04:35.465] allocations, determines which ones satisfy our constraints, and selects
+[04:35.467 - 04:40.457] the feasible allocation with the lowest invest- lowest estimated risk.
+[04:41.318 - 04:45.474] The last saved optimized allocation consisted of five percent VOO
+[04:45.785 - 04:47.864] and ninety-five percent BIL.
+[04:48.087 - 04:51.558] For this demonstration, that historical allocation is carried forward
+[04:51.565 - 04:55.912] hypothetically and compared against a benchmark consisting of sixty
+[04:55.912 - 04:58.554] percent SPY and forty percent BND.
+[04:58.755 - 05:02.282] We come over to here, um, this is our holdings file.
+[05:02.840 - 05:06.256] Um, the holdings file contains our reviewed Apple exposure
+[05:06.263 - 05:08.090] within the relevant ETFs.
+[05:08.717 - 05:14.842] As you can see on line three, Apple resents, represents seven point four
+[05:14.844 - 05:19.508] percent of VOO, and on line ten, Apple, Apple represents seven point
+[05:19.525 - 05:22.087] thr- three seven percent of SPY.
+[05:22.221 - 05:26.477] The stress, uh, .py file is essentially what connects the two projects.
+[05:26.482 - 05:27.923] So if we come over here…
+[05:28.366 - 05:32.950] So on line sixty-six, we are calculating Apple's implied percentage price
+[05:32.955 - 05:37.136] by comparing its modeled valuation to our historical reference price.
+[05:37.597 - 05:41.269] On line sixty-nine, we're calculating our indirect exposure to Apple.
+[05:41.623 - 05:45.919] For example, uh, multiplying our five percent VOO allocation by Apple's
+[05:45.929 - 05:50.112] seven point four percent weight within VOO gives us an indirect exposure
+[05:50.152 - 05:52.340] of zero point three seven percent.
+[05:53.390 - 05:57.971] Finally, on line seventy-one, we're applying Apple's implied price change to
+[05:57.971 - 06:03.227] that exposure and our simulated capital to determine the potential dollar impact.
+[06:03.426 - 06:07.506] The committee.py file then evaluates these results against
+[06:07.515 - 06:09.092] our established risk limits.
+[06:09.674 - 06:14.309] If we come to line sixty-eight and seventy, uh, you can see that the system
+[06:14.311 - 06:19.713] evaluates whether the portfolio has exceeded either its absolute loss limit
+[06:19.745 - 06:21.938] or its relative underperformance limit.
+[06:22.700 - 06:27.640] If either threshold is reached or exceeded in a required scenario, the
+[06:27.652 - 06:29.453] system triggers committee review.
+[06:29.873 - 06:33.109] Another feature I wanted to incorporate was reverse stress testing.
+[06:33.495 - 06:36.835] Rather than only determining how much the portfolio could lose under specific
+[06:36.843 - 06:40.460] valuation, I wanted to determine what Apple valuation would cause the
+[06:40.462 - 06:46.555] portfolio to reach its acceptable loss limit. If we go to line 29, uh,
+[06:46.575 - 06:50.022] you can see that we're essentially rearranging our original stress
+[06:50.025 - 06:52.329] calculation to solve for that valuation.
+[06:52.644 - 06:58.731] And if we come to our AEGIS app, if we go to Research and Reverse Stress, um,
+[06:58.737 - 07:02.468] you can see that under our original allocation and risk assumptions, that
+[07:02.470 - 07:06.607] valuation is approximately $108.95
+[07:06.618 - 07:07.137] per share.
+[07:07.683 - 07:13.011] At that valuation, our simulated portfolio would reach its $250 absolute loss limit.
+[07:13.454 - 07:15.851] This gives the investment committee a better understanding
+[07:15.862 - 07:17.622] of its remaining risk capacity.
+[07:18.004 - 07:22.673] The application also allows analysts to explore hypothetical changes to financial
+[07:22.675 - 07:26.298] assumptions, allocations, and risk limits.
+[07:26.419 - 07:30.342] So to validate the connection between the two components, I conducted
+[07:30.343 - 07:32.386] a Locked Changed-Input experiment.
+[07:32.697 - 07:35.826] I committed my prediction to GitHub before executing the experiment
+[07:35.855 - 07:39.445] and reduced Apple's product's gross margin from thirty-six point eight
+[07:39.446 - 07:41.167] percent to thirty-five percent.
+[07:42.755 - 07:46.547] If we come over here, you can see that Apple's base case
+[07:46.548 - 07:50.585] valuation decreased from $120.41
+[07:50.586 - 07:53.353] to $124.38.
+[07:53.823 - 07:58.854] The model pilot loss increased from approximately $228.56
+[07:58.855 - 08:01.552] to $233.01,
+[08:01.995 - 08:10.644] while the benchmark loss increased from approximately $2,732 to $2,785.
+[08:10.706 - 08:13.423] The downside valuation remained unchanged.
+[08:13.716 - 08:19.602] Um, the reason for this can be seen on line 479 on apple.py,
+[08:19.914 - 08:23.762] where the downside scenario has its own products gross margin
+[08:23.763 - 08:25.652] assumption of thirty-four percent
+[08:28.164 - 08:31.482] The committee decision also remained unchanged because the downside scenario
+[08:31.490 - 08:34.171] also exceeded our acceptable loss limit.
+[08:34.486 - 08:37.602] This highlights an important conflict between the two components.
+[08:37.913 - 08:41.323] Although the original portfolio satisfied its historical investment
+[08:41.414 - 08:45.893] mandate, our integrated analysis identified a scenario where the portfolio
+[08:45.894 - 08:47.822] exceeded its absolute loss limit.
+[08:48.538 - 08:51.427] This demonstrates why portfolio optimization alone isn't
+[08:51.429 - 08:54.808] necessarily sufficient for managing company specific risk.
+[08:54.975 - 08:59.686] The AI component is contained within ai_review.py
+[09:00.309 - 09:03.005] starting on line one hundred and twenty
+[09:05.081 - 09:06.368] Come here.
+[09:07.658 - 09:08.099] There we are.
+[09:09.761 - 09:13.610] The call_purdue function prepares the financial evidence
+[09:13.629 - 09:17.793] prompt and sends a structured request to Purdue GenAI Studio.
+[09:19.808 - 09:27.821] And if we go to line ninety-five, here, the validate_response function
+[09:28.200 - 09:33.451] then checks whether the AI response references eligible financial evidence and
+[09:33.452 - 09:35.621] connects to approved financial drivers.
+[09:36.033 - 09:39.323] It also restricts the AI from introducing numerical claims within
+[09:39.323 - 09:41.045] its qualitative interpretation.
+[09:43.508 - 09:45.960] And if we go to line one seventy-eight
+[09:48.548 - 09:49.762] Um, here.
+[09:50.877 - 09:54.270] So human review is then required to determine whether the
+[09:54.280 - 09:58.357] interpretation is actually supported by the financial disclosure.
+[09:59.478 - 10:06.285] And then finally, on one ninety-five, the scenario_selection function determines
+[10:06.308 - 10:10.805] which scenarios become required based on the approved AI findings.
+[10:11.090 - 10:14.843] This allows us to incorporate qualitative financial information without giving
+[10:14.872 - 10:19.728] AI direct control over our financial calculations or investment decisions.
+[10:20.045 - 10:24.233] So to verify the reliability of the system, all fifty-four original
+[10:24.233 - 10:26.111] Apple model checks were reproduced.
+[10:27.650 - 10:29.627] As you can see here, they all pass
+[10:39.200 - 10:42.947] So the original historical portfolio results were also reproduced separately
+[10:42.948 - 10:45.882] using the authorized market data snapshot.
+[10:46.089 - 10:49.216] The integrated application was then validated in a clean environment.
+[10:49.651 - 10:53.066] The public version doesn't contain restricted historical market data,
+[10:53.066 - 10:57.518] so the exact historical replay requires the authorized snapshot.
+[10:57.834 - 11:00.010] If we come back to committee.py,
+[11:00.327 - 11:04.716] uh, you can see that the application also checks whether the underlying
+[11:04.731 - 11:07.664] evidence files match their previously reviewed versions.
+[11:07.983 - 11:10.703] If a file has been altered, the system rejects it.
+[11:10.937 - 11:12.790] And back to stress.py.
+[11:13.121 - 11:16.564] Um, another failure condition is outdated holdings data.
+[11:17.048 - 11:21.319] So as you can see on line sixty-one through sixty-three, the application
+[11:21.321 - 11:25.622] calculates the age of the holdings data and rejects it if it exceeds
+[11:25.623 - 11:26.962] our freshness requirement.
+[11:27.139 - 11:27.343] All right.
+[11:27.415 - 11:28.794] And back to AEGIS.
+[11:28.919 - 11:33.428] So I switched over to current monitoring instead of the frozen research mode.
+[11:33.900 - 11:38.525] Uh, so our current freshness requirement is sixty days and as you can see here,
+[11:38.526 - 11:43.174] the application identifies that the reviewed holdings are outdated and
+[11:43.174 - 11:45.172] withholds the portfolio stress results.
+[11:45.671 - 11:49.333] Rather than provide potentially misleading information, the application requires
+[11:49.333 - 11:51.558] the data to be refreshed and reviewed.
+[11:51.679 - 11:54.529] I want to point out that there are still limitations to the
+[11:54.540 - 11:55.705] current version of AEGIS.
+[11:56.090 - 12:00.266] The application uses a historical reference price, uh, focuses on
+[12:00.274 - 12:04.160] Apple, and measures isolated Apple equity exposure rather than the
+[12:04.169 - 12:05.987] full range of portfolio risks.
+[12:06.086 - 12:10.054] However, the system de-demonstrates how corporate financial analysis,
+[12:10.394 - 12:14.626] portfolio management, and AI-assisted research can be integrated into one
+[12:14.626 - 12:17.144] reproducible decision support system.
+[12:17.311 - 12:22.384] So we have a downloadable report as well here, uh, that also provides the
+[12:22.659 - 12:26.861] committee with a record of the financial assumptions, results, and limitations.
+[12:27.235 - 12:27.717] Thank you.

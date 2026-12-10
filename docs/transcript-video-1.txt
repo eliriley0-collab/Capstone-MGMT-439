@@ -1,0 +1,85 @@
+Video 1 | Building and validating the AI workflow
+Recording duration 5:11.68
+Transcript of the original recording. Timestamps are elapsed MM:SS.mmm.
+
+[00:00.094 - 00:00.664] All right.
+[00:00.717 - 00:06.024] Before I get started here, uh, I wanna disclose that I used OpenAI Codex and
+[00:06.026 - 00:12.304] ChatGPT to assist with the development, validation, interpretation, and
+[00:12.398 - 00:19.247] documentation of this project, as well as prepare for these presentations as well.
+[00:19.684 - 00:22.980] I also integrated Purdue GenAI Studio into the application.
+[00:23.508 - 00:26.739] The analysis and final decisions are my own.
+[00:27.157 - 00:31.566] Uh, this project is for educational purposes and does not constitute
+[00:31.575 - 00:36.428] investment advice. So for my capstone, I wanted to develop
+[00:36.428 - 00:41.539] something that went beyond simply combining my two previous projects.
+[00:42.346 - 00:45.221] I wanted to create something that could actually provide value
+[00:45.223 - 00:47.141] to investment professionals.
+[00:47.543 - 00:51.657] Uh, in project one, I developed a valuation model for Apple, and
+[00:51.657 - 00:54.944] in project two, I developed a portfolio optimization system.
+[00:55.533 - 00:58.537] What I wanted to understand was how changes in a company's financial
+[00:58.556 - 01:01.751] performance could ultimately impact an investment portfolio.
+[01:02.257 - 01:04.381] That's where the idea for AEGIS came from.
+[01:04.763 - 01:08.680] I used AI to help integrate the two projects, develop the application,
+[01:08.699 - 01:10.139] and validate the results.
+[01:10.172 - 01:13.538] One of the main features of AEGIS is its inabil- its, its ability
+[01:13.538 - 01:17.145] to interpret corporate financial disclosures using generative AI.
+[01:17.666 - 01:20.348] Rather than having AI determine what Apple is worth, I wanted
+[01:20.348 - 01:24.082] to identify financial risks that an analyst should also consider.
+[01:24.615 - 01:29.226] Purdue Gen- GenAI Studio identified two potential risks within Apple's financial
+[01:29.229 - 01:33.889] disclosures: increased AI-related spending and pressure from component costs.
+[01:34.658 - 01:38.243] However, I didn't want to blindly accept the information AI provided.
+[01:38.707 - 01:42.619] Although Apple's disclosure supported the concerns surrounding AI spending,
+[01:42.838 - 01:46.699] they didn't establish exactly how much Apple would spend in the future.
+[01:47.192 - 01:50.338] Because of this, I approved the finding with qualifications.
+[01:50.795 - 01:53.645] The actual spending amounts used in our financial model are
+[01:53.646 - 01:55.755] assumptions, not guidance from Apple.
+[01:56.364 - 02:01.553] I also qualified the component cost finding because our downside scenario
+[02:01.553 - 02:05.721] incorporates, uh, multiple financial assumptions, not just component costs.
+[02:05.812 - 02:10.127] And here you can see our, uh, original Purdue response and
+[02:10.127 - 02:12.486] our exact prompt used for this.
+[02:12.613 - 02:17.028] To address these concerns, the application requires AI-generated findings to
+[02:17.029 - 02:22.024] reference actual financial disclosures and connect to approved financial drivers.
+[02:22.289 - 02:26.073] These findings also require human review before they can influence which
+[02:26.073 - 02:27.795] scenarios the committee evaluates.
+[02:28.317 - 02:33.387] So for example, uh, approving the AI spending finding makes the Higher AI Cost
+[02:33.387 - 02:35.767] scenario an additional required scenario.
+[02:37.045 - 02:40.924] Uh, AI doesn't determine Apple's valuation or make investment decisions.
+[02:40.935 - 02:44.241] It identifies what risks deserve additional attention.
+[02:44.515 - 02:48.738] The actual financial calculations are performed by the underlying Python models.
+[02:49.189 - 02:53.024] And if we come to here, uh, you can see all…
+[02:53.406 - 02:57.440] You can see the human review here, um, and all the code that
+[02:57.440 - 03:00.260] was used to, uh, build this part.
+[03:00.733 - 03:04.679] So I also wanted to determine whether integrating AI could actually
+[03:04.679 - 03:05.923] influence a committee decision.
+[03:06.025 - 03:09.396] So if we come down here to our exploratory test
+[03:15.948 - 03:16.255] There we go.
+[03:17.146 - 03:22.402] So you can see in a separate exploratory test, we use a gross products margin of
+[03:22.750 - 03:27.439] twenty percent, uh, a VOO allocation of six percent, and an acceptable loss limit
+[03:27.497 - 03:29.186] of three hundred and thirty dollars.
+[03:29.871 - 03:33.499] Both the base and downside scenarios remain within that limit.
+[03:33.904 - 03:38.459] However, the Higher AI Cost scenario resulted in a model loss of approximately
+[03:38.486 - 03:39.978] three hundred and thirty-six dollars
+[03:42.512 - 03:43.885] Which you can see right here.
+[03:45.347 - 03:49.053] Once that scenario became required through the approved AI finding, the
+[03:49.058 - 03:50.665] system triggered committee review.
+[03:51.250 - 03:54.092] The underlying financial inputs remained the same.
+[03:54.371 - 03:58.001] The only difference was whether the additional scenario was required.
+[03:58.563 - 04:02.097] This demonstrates how AI can influence the decision-making process without having
+[04:02.098 - 04:04.389] direct authority over financial decisions.
+[04:04.578 - 04:08.638] For my Locked Changed-Input experiment, I predicted what would happen if
+[04:08.658 - 04:12.265] Apple's product's gross margin de-decreased from thirty-six point
+[04:12.265 - 04:14.029] eight percent to thirty-five percent.
+[04:14.493 - 04:18.375] I wrote my prediction and executed the experiment with AI tools closed.
+[04:18.771 - 04:22.665] I correctly predicted that Apple's valuation would decrease in the affected
+[04:22.665 - 04:27.086] scenarios and that the benchmark would be more negatively affected
+[04:27.094 - 04:29.066] due to its greater exposure to Apple.
+[04:30.775 - 04:34.017] However, I incorrectly predicted that the pilot would remain
+[04:34.029 - 04:35.725] within its acceptable loss limit.
+[04:36.037 - 04:39.921] I overlooked the possibility that even a portfolio with minimal Apple
+[04:39.921 - 04:44.048] exposure could exceed its risk limit under unfavorable conditions.
+[04:44.760 - 04:49.791] Which if I pull up this, you could see that right here
+[04:54.916 - 04:58.225] One of my biggest takeaways was that a portfolio can outperform
+[04:58.254 - 05:01.912] its benchmark while still exceeding its own acceptable loss limit.
+[05:02.438 - 05:06.286] Ultimately, I believe AI provides the most value when it supports human
+[05:06.287 - 05:08.039] judgment rather than replace it.
+[05:08.497 - 05:10.709] That's the approach I took when developing AEGIS.
+[05:11.012 - 05:11.504] Thank you.

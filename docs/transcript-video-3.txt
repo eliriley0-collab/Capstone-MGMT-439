@@ -1,0 +1,107 @@
+Video 3 | Investment committee decision
+Recording duration 7:04.22
+Transcript of the original recording. Timestamps are elapsed MM:SS.mmm.
+
+[00:00.017 - 00:05.196] So before I get started here, uh, I must disclose that I used OpenAI Codex and
+[00:05.201 - 00:10.157] ChatGPT to assist with the development, validation, interpretation, and
+[00:10.169 - 00:15.349] documentation of this project, as well as preparation for these presentations.
+[00:15.933 - 00:19.586] I also integrated Purdue GenAI Studio into the application as well.
+[00:20.283 - 00:22.924] The analysis and financial decisions are my own.
+[00:23.855 - 00:29.114] This project is for educational purposes and does not constitute investment advice.
+[00:30.668 - 00:33.917] All right, so today I will be presenting AEGIS.
+[00:34.467 - 00:38.904] AEGIS is an investment intelligence system designed to connect corporate financial
+[00:38.904 - 00:41.140] analysis with portfolio risk management.
+[00:42.590 - 00:44.664] My recommendation to the committee is twofold.
+[00:45.341 - 00:49.203] First, I recommend continuing our twelve-month hundred thousand dollars
+[00:49.226 - 00:53.569] simulated portfolio pilot without deploying real capital at this time.
+[00:54.311 - 00:59.957] Second, I recommend approving AEGIS as a human supervised decision support tool.
+[01:00.670 - 01:04.704] Although our portfolio has demonstrated promising historical results, our
+[01:04.705 - 01:11.190] integrated analysis has identified risk that I believe need to be addressed
+[01:11.416 - 01:13.807] before deploying actual capital.
+[01:14.499 - 01:19.323] At the same time, I believe AEGIS has demonstrated its ability to identify
+[01:19.340 - 01:21.941] and communicate these risks effectively.
+[01:22.008 - 01:26.122] So for this demonstration, our corporate analysis focuses on Apple.
+[01:26.791 - 01:30.512] Under our original financial assumptions, Apple's valuation ranges
+[01:30.513 - 01:33.978] from approximately ninety dollars per share in the downside scenario
+[01:33.980 - 01:37.818] to a hundred and fifty-one dollars in the upside scenario, with a base
+[01:37.821 - 01:41.009] case valuation of approximately a hundred and twenty-eight dollars.
+[01:41.606 - 01:45.008] These valuations are compared against historical reference price of three
+[01:45.009 - 01:48.692] hundred and thirty-five dollars and ninety-two cents from September
+[01:48.693 - 01:50.836] twenty-fourth, twenty-twenty-six.
+[01:51.134 - 01:55.636] However, what makes AEGIS valuable is its ability to translate these valuations
+[01:55.667 - 01:57.621] into portfolio level implications.
+[01:58.036 - 02:02.188] Our simulated portfolio has approximately zero point three seven
+[02:02.189 - 02:07.000] percent indirect exposure to Apple, compared to approximately four point
+[02:07.012 - 02:09.180] four two percent for our benchmark.
+[02:10.360 - 02:14.698] Despite this relatively small exposure, our downside scenario resulted in
+[02:14.700 - 02:17.952] a modeled loss of approximately two hundred and seventy-one dollars
+[02:17.954 - 02:19.301] for the simulated portfolio.
+[02:19.878 - 02:23.842] Our established absolute loss limit is two hundred and fifty dollars.
+[02:25.605 - 02:28.450] What's interesting is that our portfolio outperforms its benchmark
+[02:28.463 - 02:34.460] by approximately two point nine seven percent under this scenario, but it still
+[02:34.460 - 02:36.693] exceeds its own acceptable loss limit.
+[02:37.295 - 02:40.765] This is the primary reason I'm recommending that we continue
+[02:40.765 - 02:43.928] with this simulated pilot rather than deploy real capital
+[02:47.128 - 02:50.191] One of the features I believe different- differentiates AEGIS is
+[02:50.192 - 02:52.989] its reverse stress testing capability.
+[02:53.388 - 02:55.942] Rather than simply showing the committee how much the portfolio could
+[02:55.942 - 03:00.797] potentially lose, AEGIS determines what Apple's value-- what Apple
+[03:00.797 - 03:04.311] valuation would cause the portfolio to reach its, its acceptable loss limit
+[03:07.364 - 03:10.164] Under our original assumptions, that valuation is approximately
+[03:10.164 - 03:12.817] a hundred and eight dollars and ninety-five cents per share.
+[03:13.287 - 03:15.716] This gives the committee a better understanding of how
+[03:15.719 - 03:18.956] sensitive the portfolio is to changes in Apple's valuation.
+[03:19.447 - 03:24.204] For example, if I increase our hypothetical allocation of VOO, our
+[03:24.216 - 03:26.358] indirect exposure to Apple increases.
+[03:26.360 - 03:28.978] So I'm gonna increase that from five to six percent.
+[03:30.039 - 03:35.038] And as a result, the portfolio becomes more sensitive to changes in Apple's
+[03:35.038 - 03:40.832] valuation and reaches its, its acceptable loss limit at a higher Apple valuation.
+[03:41.616 - 03:44.478] This allows investment professionals to evaluate the potential
+[03:44.479 - 03:48.743] consequences of an allocation decision before actually implementing it.
+[03:49.237 - 03:54.097] These changes are strictly hypothetical and do not represent approved allocations.
+[03:54.393 - 03:58.942] So another feature of AEGIS is its ability to incorporate generative AI
+[03:58.948 - 04:01.122] into the financial research process.
+[04:01.776 - 04:07.458] In this example, uh, Purdue GenAI Studio identified increased AI-related
+[04:07.460 - 04:12.471] spending and component, component cost pressure as potential risks
+[04:12.474 - 04:14.872] within Apple's financial disclosures.
+[04:16.100 - 04:19.335] After reviewing the underlying evidence, I approved these
+[04:19.338 - 04:20.973] findings with qualifications.
+[04:21.101 - 04:25.007] The approved AI spending finding makes the Higher AI Cost scenario
+[04:25.009 - 04:28.132] an additional required scenario for the committee to evaluate.
+[04:29.417 - 04:33.922] I believe this provides value because it allows analysts to incorporate
+[04:34.262 - 04:38.549] qualitative financial information into a structured risk management process.
+[04:39.105 - 04:42.433] However, AI does not independently determine valuations or
+[04:42.436 - 04:43.944] make investment decisions.
+[04:44.336 - 04:48.850] The financial calculations remain within the underlying models, and human
+[04:48.851 - 04:50.891] judgment remains the final authority.
+[04:50.927 - 04:56.203] While I believe AEGIS demonstrates significant potential, there are
+[04:56.203 - 04:58.231] limitations that need to be acknowledged.
+[04:58.540 - 05:04.350] The current version focuses on Apple in a relatively small universe of ETFs.
+[05:04.704 - 05:09.384] The model uses a s- historical reference price and measures isolated Apple
+[05:09.386 - 05:16.072] equity risk rather than broader market risks, correlations or credit exposures
+[05:18.229 - 05:22.222] The system also depends on the quality and availability of its financial data.
+[05:22.591 - 05:26.820] For example, when I switch to current monitoring, like I did here, the
+[05:26.825 - 05:30.393] application identifies that our reviewed ETF holdings are outdated
+[05:30.746 - 05:34.890] and withholds the portfolio stress test results, as you can see here.
+[05:35.673 - 05:38.606] I believe this is an important feature because an investment committee
+[05:38.611 - 05:42.897] should not make decisions based on information that no longer meets
+[05:42.900 - 05:44.551] its data quality requirements.
+[05:44.750 - 05:48.246] Ultimately, I recommend continuing with the simulated pilot rather
+[05:48.246 - 05:49.787] than deploying real capital.
+[05:50.443 - 05:54.344] Although the model has demonstrated p-promising results, the
+[05:54.356 - 05:58.411] downside scenario still exceeds our acceptable loss threshold.
+[05:58.580 - 06:03.359] I would reconsider deploying real capital after completing the twelve-month pilot,
+[06:03.822 - 06:08.366] updating our financial data, expanding our company coverage, and demonstrating that
+[06:08.368 - 06:13.508] the portfolio can consistently operate within our ex-established risk limits.
+[06:14.308 - 06:18.770] Separately, I recommend approving AEGIS as a human supervised decision support
+[06:18.774 - 06:22.717] tool because it has demonstrated its ability to connect corporate financial
+[06:22.722 - 06:27.272] performance with portfolio risk and provide meaningful insights to investors.
+[06:27.500 - 06:31.527] However, I would reconsider this approval if the financial calculations
+[06:31.530 - 06:36.857] became unreliable, A-AI generated insights could not be properly
+[06:36.860 - 06:42.255] validated, or the system failed to identify outdated or inaccurate data.
+[06:42.880 - 06:47.344] Looking forward, I believe there's an opportunity to expand AEGIS beyond Apple
+[06:47.679 - 06:52.365] and incorporate additional companies, asset classes, and portfolio risk factors.
+[06:52.885 - 06:56.102] At this time, I'm asking the committee to authorize the continuation of
+[06:56.102 - 07:01.179] our simulated portfolio pilot and approve AEGIS for human s-supervised
+[07:01.198 - 07:03.370] financial analysis and risk management.
+[07:03.647 - 07:04.138] Thank you
